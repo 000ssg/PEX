@@ -138,7 +138,7 @@ All public API methods return `Result<T>`. Exceptions are only thrown when `Exec
 
 ### 3. SPI Plugin Architecture
 
-Nine production modules register `PexPlugin` implementations via `META-INF/services/ssg.pex.spi.PexPlugin`:
+Eight production modules register `PexPlugin` implementations via `META-INF/services/ssg.pex.spi.PexPlugin`:
 - `ArithmeticsPlugin` (load order 100)
 - `SqlPlugin` (200), `OlapPlugin` (210), `StreamingPlugin` (220), `DialectsPlugin` (230), `NoSqlPlugin` (210), `NoSqlDialectsPlugin` (240)
 - `ConverterPlugin` (500)

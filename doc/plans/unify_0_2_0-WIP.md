@@ -107,7 +107,7 @@ Baseline table (measured 2026-12-30, fresh instrumented run, JDK 25, JaCoCo 0.8.
 - [x] release.yml / publish-hotfix.yml verified current (Gradle publish; publish-hotfix default branch bumped release-v0.1.0-fix → release-v0.2.0-fix)
 - [x] commit + REQUIREMENTS entry
 
-### Phase 6 — Final verification
-- [ ] checklist: both builds green, gate passes, docs verified against code (structural/numerical/semantic per DOCUMENTATION_PRINCIPLES §6)
-- [ ] PROGRESS.md closed-out summary
-- [ ] WIP.md frozen
+### Phase 6 — Final verification (closed 2026-12-31)
+- [x] checklist: both builds green — 3130 tests / 0 failures, identical counts (Maven `mvn clean test`, Gradle `clean test --rerun-tasks`); coverage gate PASS (17 in-scope modules, aggregate 80.0 % ≥ 75 %); docs verified against code — structural (21 leaf modules: README/AGENTS/CLAUDE-symlink/pom/gradle/doc tiers; doc/COMPLIANCE.md on spec-implementing modules), numerical (every README Tests badge == measured count; root 3130), semantic (module purpose/package/invariant docs re-read against sources)
+- [x] PROGRESS.md closed-out summary
+- [x] WIP.md frozen

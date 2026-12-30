@@ -1249,3 +1249,23 @@ structure unified to the lego-flow master discipline:
   gate shape, node pin). The gate command itself was exercised locally
   (`./gradlew jacocoCoverageGate -PenableCoverage=true` — PASS, Phase 4B
   re-baseline).
+
+
+---
+
+## Commit: unify_0_2_0 — Phase 6 (final verification) (2026-12-31)
+
+### Verification (both required before "verified")
+- `mvn clean test` — 3130 tests, 0 failures (BUILD SUCCESS).
+- `./gradlew clean test --rerun-tasks` — 3130 tests, 0 failures
+  (BUILD SUCCESSFUL); counts identical across both reactors.
+- `./gradlew jacocoCoverageGate -PenableCoverage=true` — PASS (17 in-scope
+  modules; aggregate 80.0 % ≥ 75 % floor).
+- Documentation verification (DOCUMENTATION_PRINCIPLES §6): structural —
+  all 21 leaf modules carry README + AGENTS + CLAUDE symlink + pom +
+  build.gradle.kts + doc/{ARCHITECTURE,REQUIREMENTS} and doc/COMPLIANCE
+  where the module implements a spec; numerical — every README `Tests`
+  badge equals the measured count (root 3130); semantic — module
+  purpose/package/invariant docs match sources (the two test-only
+  dialects-integration modules gained their missing doc/ARCHITECTURE.md
+  in this pass).

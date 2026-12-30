@@ -1,4 +1,4 @@
-# pex-sql-core — Code Overview
+# pex-sql-core — Architecture
 
 > Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
 

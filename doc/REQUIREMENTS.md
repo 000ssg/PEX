@@ -1097,3 +1097,60 @@ structure unified to the lego-flow master discipline:
 - Cross-project dep alignment set: junit 5.11.4 (all 4 projects), assertj
   3.27.3, mockito 5.14.2, slf4j 2.0.16. PEX already matches; MDB needs the
   assertj 3.26.3 → 3.27.3 bump (applied on its branch).
+
+## Commit: unify_0_2_0 — Phase 3: coverage policy (2026-12-30)
+
+### Change
+- Gradle JaCoCo machinery (lego-flow pattern): attaches ONLY with
+  `-PenableCoverage=true`, JaCoCo 0.8.14, per-module LINE reports.
+- `jacocoCoverageGate` task: per-module LINE floors (`coverageFloors`,
+  80 % default + ratcheted baselines) and aggregate floor; missing exec
+  data hard-fails. `pex-demos` out of scope (demo apps); sourceless parent
+  aggregators produce no exec data (never gated); `pex-integration-tests`
+  0/0 after the Pex.java move is skipped.
+- Baseline measured (fresh instrumented run, JDK 25): 10 in-scope modules,
+  aggregate 79.97 %. Floors set per module (WIP.md baseline table);
+  aggregate ratcheted at 75 % (D-7) pending Phase 4 coverage lift.
+- Ledger: `doc/plans/coverage/WIP_COVERAGE.md`.
+
+### Decisions (WIP.md)
+- D-6: `ssg.pex.Pex` (381-line main demo class) moved from pex-all (now
+  `pex-integration-tests`) to pex-demos — demo code left a published module
+  jar; the module became a pure integration-test module (empty jar).
+- D-7: aggregate floor 75 % baseline ratchet (target 80 %).
+- D-8: `pex-integration-tests` excluded from the publish lifecycle in both
+  reactors (empty jar, no main-code dependents; release deploys via Gradle
+  publish only). Module KEPT — home of the 118 cross-module contract tests,
+  which have no other natural placement (mirrors lego-flow interoptests).
+  pex-demos' redundant dependency on it removed from both reactors.
+- D-9: module renamed `pex-all` → `pex-integration-tests` (descriptive name
+  = actual role); renamed in both reactors + all current-state docs;
+  append-only REQUIREMENTS history keeps the old name in past entries.
+
+### Build consistency fixes (Phase 2 leftovers)
+- pex-demos publish exclusion made real in root build (the old afterEvaluate
+  block was an empty no-op — the module WAS published despite docs saying
+  otherwise).
+- pex-integration-tests pom: removed explicit `<version>` on
+  pex-nosql-dialects dep (version-less rule); dead dependencyManagement
+  entry for the module removed from the root pom (no remaining consumer).
+- CODE_OVERVIEW → ARCHITECTURE link/title sweep: root + 6 module READMEs,
+  10 ARCHITECTURE titles. Stale `docs/` paths in the root README fixed
+  (dir merged into `doc/` in Phase 1). pex-demos README created (was
+  missing). pex-nosql parent doc/ARCHITECTURE.md created (pex-sql had one,
+  pex-nosql none — asymmetric).
+
+### Verification
+- `./gradlew test -PenableCoverage=true jacocoTestReport jacocoCoverageGate`
+  → gate PASS (10 modules, aggregate 80.0 %, floor 75 %).
+- Full Maven+Gradle clean test after rename: Phase 4/6.
+
+### REFERENCES
+- pex-integration-tests (was pex-all): Pex.java moved out (main code
+  removed); renamed; publish exclusion; pom dep version removed;
+  AGENTS/doc/ARCHITECTURE updated to the "no main code" invariants.
+- pex-demos: Pex.java moved in; README created; publish exclusion;
+  pex-all dependency removed; AGENTS/doc/ARCHITECTURE updated.
+- pex-base, pex-arithmetics, pex-converter, pex-sql-core, pex-sql-olap,
+  pex-sql-streaming, pex-sql-dialects, pex-nosql-core, pex-nosql-dialects,
+  pex-tools — doc link/title sweep only (CODE_OVERVIEW → ARCHITECTURE).

@@ -23,19 +23,14 @@ tasks.withType<Test> {
     jvmArgs("--enable-preview")
 }
 
-// Demos are not published to Maven
-afterEvaluate {
-    plugins.withId("maven-publish") {
-        // Remove the maven-publish plugin to exclude demos from publishing
-    }
-}
+// Publishing exclusion lives in the root build.gradle.kts (the publish loop
+// skips this module).
 
 dependencies {
     // PEX modules
     api(project(":pex-base"))
     api(project(":pex-arithmetics"))
     api(project(":pex-converter"))
-    api(project(":pex-all"))
     api(project(":pex-sql:pex-sql-core"))
     api(project(":pex-sql:pex-sql-olap"))
     api(project(":pex-sql:pex-sql-dialects"))

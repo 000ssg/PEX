@@ -1,4 +1,4 @@
-# pex-all — Code Overview
+# pex-integration-tests — Architecture
 
 > Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
 
@@ -6,12 +6,14 @@
 
 ## Purpose
 
-`pex-all` serves two roles:
+Cross-module integration tests: end-to-end suites spanning pex-base,
+pex-arithmetics, pex-converter, and all pex-sql / pex-nosql sub-modules.
+The module carries **no main code** — its jar is empty by design; the
+full-API usage demonstration (`ssg.pex.Pex`) lives in `pex-demos`.
 
-1. **Integration tests** — cross-module end-to-end tests that span pex-base, pex-arithmetics, pex-converter, and all pex-sql sub-modules.
-2. **`Pex.java`** — a demonstration class showing the full PEX API in one place (BNF parsing, AST execution, arithmetic, SQL, OLAP, streaming, dialects, conversion, JIT, plugins).
-
-`pex-all` has no production code beyond `Pex.java`. It depends on all other modules.
+It depends on every capability module, which makes it the natural home for
+cross-module contract tests and keeps the dependency graph a strict DAG
+(no capability module may depend on pex-integration-tests).
 
 ---
 
@@ -32,8 +34,13 @@
 
 ---
 
-## Key Decision: No Production Code Beyond Pex.java
+## Key Decision: No Main Code
 
-`pex-all` intentionally contains no reusable library code. Any functionality that needs to be shared across modules belongs in `pex-base` (core) or the appropriate domain module. This keeps the dependency graph a strict DAG and prevents circular dependencies.
+`pex-integration-tests` intentionally contains no reusable library code. Any functionality
+that needs to be shared across modules belongs in `pex-base` (core) or the
+appropriate domain module. Runnable usage demonstrations belong in
+`pex-demos` — that placement keeps demo code out of published module jars
+and out of the coverage scope.
 
-`Pex.java` is a demonstration/documentation artefact, not a stable API. It changes with every new feature to demonstrate the latest capabilities.
+Because the module has no main code, it is a 0/0 line-coverage measurement:
+the coverage gate skips it (see root `build.gradle.kts`).

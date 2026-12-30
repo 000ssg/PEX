@@ -4,7 +4,7 @@ AST-to-source-code conversion module for PEX. Translates `AstNode` trees into
 seven programming languages and provides a JIT compilation pipeline that
 compiles generated Java source in-memory and executes it immediately.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 

@@ -67,7 +67,7 @@ against the previous run = variance, not a regression. Fix:
 
 - Unit tests use ONLY PEX components: in-memory `InMemoryDatabase`,
   self-contained grammars from `grammar/`, no external services.
-- Cross-module integration lives in `pex-all` (the in-project interop role).
+- Cross-module integration lives in `pex-integration-tests` (the in-project interop role).
 - Demo code (`pex-demos`, `**/demo/**`) is OUT of the coverage scope.
 - Every module with tests declares JUnit + SLF4J test dependencies (Maven
   compile fails otherwise — structural rule).

@@ -31,10 +31,6 @@
         </dependency>
         <dependency>
             <groupId>ssg</groupId>
-            <artifactId>pex-all</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>ssg</groupId>
             <artifactId>pex-sql-core</artifactId>
         </dependency>
         <dependency>

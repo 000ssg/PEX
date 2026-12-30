@@ -14,7 +14,7 @@
         <module>pex-sql</module>
         <module>pex-converter</module>
         <module>pex-tools</module>
-        <module>pex-all</module>
+        <module>pex-integration-tests</module>
         <module>pex-nosql</module>
         <!-- Demo module (excluded from coverage and publish lifecycle) -->
         <module>pex-demos</module>
@@ -70,11 +70,6 @@
             <dependency>
                 <groupId>ssg</groupId>
                 <artifactId>pex-tools</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ssg</groupId>
-                <artifactId>pex-all</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

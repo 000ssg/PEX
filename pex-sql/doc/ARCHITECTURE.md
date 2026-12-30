@@ -1,4 +1,4 @@
-# pex-sql — Code Overview
+# pex-sql — Architecture
 
 > Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
 > Sub-module overviews: [pex-sql-core](pex-sql-core/doc/ARCHITECTURE.md) | [pex-sql-olap](pex-sql-olap/doc/ARCHITECTURE.md) | [pex-sql-streaming](pex-sql-streaming/doc/ARCHITECTURE.md) | [pex-sql-dialects](pex-sql-dialects/doc/ARCHITECTURE.md)

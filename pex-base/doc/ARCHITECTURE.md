@@ -1,4 +1,4 @@
-# pex-base — Code Overview
+# pex-base — Architecture
 
 > Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
 

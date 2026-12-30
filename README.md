@@ -18,7 +18,7 @@ pipeline -- all wired together through a lightweight plugin SPI.
 <a id="table-of-contents"></a>
 ## Table of Contents
 
-- [Code Overview](#code-overview)
+- [Architecture](#architecture)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Module Layout](#module-layout)
@@ -49,22 +49,26 @@ pipeline -- all wired together through a lightweight plugin SPI.
 
 ---
 
-<a id="code-overview"></a>
-## Code Overview
+<a id="architecture"></a>
+## Architecture
 
-For detailed design documentation — project goals, module decomposition rationale, key and secondary decisions, inconsistencies, and per-component test coverage — see [CODE_OVERVIEW.md](docs/CODE_OVERVIEW.md).
+For detailed design documentation — project goals, module decomposition rationale, key and secondary decisions, inconsistencies, and per-component test coverage — see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 Per-module overviews:
-- [pex-base/CODE_OVERVIEW.md](pex-base/doc/CODE_OVERVIEW.md)
-- [pex-arithmetics/CODE_OVERVIEW.md](pex-arithmetics/doc/CODE_OVERVIEW.md)
-- [pex-converter/CODE_OVERVIEW.md](pex-converter/doc/CODE_OVERVIEW.md)
-- [pex-sql/CODE_OVERVIEW.md](pex-sql/doc/CODE_OVERVIEW.md) (parent)
-  - [pex-sql/pex-sql-core/CODE_OVERVIEW.md](pex-sql/pex-sql-core/doc/CODE_OVERVIEW.md)
-  - [pex-sql/pex-sql-olap/CODE_OVERVIEW.md](pex-sql/pex-sql-olap/doc/CODE_OVERVIEW.md)
-  - [pex-sql/pex-sql-streaming/CODE_OVERVIEW.md](pex-sql/pex-sql-streaming/doc/CODE_OVERVIEW.md)
-  - [pex-sql/pex-sql-dialects/CODE_OVERVIEW.md](pex-sql/pex-sql-dialects/doc/CODE_OVERVIEW.md)
-- [pex-tools/CODE_OVERVIEW.md](pex-tools/doc/CODE_OVERVIEW.md)
-- [pex-all/CODE_OVERVIEW.md](pex-all/doc/CODE_OVERVIEW.md)
+- [pex-base/ARCHITECTURE.md](pex-base/doc/ARCHITECTURE.md)
+- [pex-arithmetics/ARCHITECTURE.md](pex-arithmetics/doc/ARCHITECTURE.md)
+- [pex-converter/ARCHITECTURE.md](pex-converter/doc/ARCHITECTURE.md)
+- [pex-sql/ARCHITECTURE.md](pex-sql/doc/ARCHITECTURE.md) (parent)
+  - [pex-sql/pex-sql-core/ARCHITECTURE.md](pex-sql/pex-sql-core/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-olap/ARCHITECTURE.md](pex-sql/pex-sql-olap/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-streaming/ARCHITECTURE.md](pex-sql/pex-sql-streaming/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialects/ARCHITECTURE.md](pex-sql/pex-sql-dialects/doc/ARCHITECTURE.md)
+- [pex-nosql/ARCHITECTURE.md](pex-nosql/doc/ARCHITECTURE.md) (parent)
+  - [pex-nosql/pex-nosql-core/ARCHITECTURE.md](pex-nosql/pex-nosql-core/doc/ARCHITECTURE.md)
+  - [pex-nosql/pex-nosql-dialects/ARCHITECTURE.md](pex-nosql/pex-nosql-dialects/doc/ARCHITECTURE.md)
+- [pex-tools/ARCHITECTURE.md](pex-tools/doc/ARCHITECTURE.md)
+- [pex-integration-tests/ARCHITECTURE.md](pex-integration-tests/doc/ARCHITECTURE.md)
+- [pex-demos/ARCHITECTURE.md](pex-demos/doc/ARCHITECTURE.md)
 
 ---
 
@@ -144,7 +148,7 @@ Per-module overviews:
   DATE_TRUNC, EXTRACT, MD5, INITCAP, CONCAT_WS, FORMAT, ...)
 - **Special engines**: columnar (vectorized aggregation), time-series (SAMPLE BY,
   FILL), full-text (MATCH/AGAINST), spatial (ST_Distance, ST_Contains)
-- **[docs/COMPLIANCE.md](docs/COMPLIANCE.md)** — SQL feature support matrix and dialect syntax differences across all 5 dialect variants, backed by `SqlFeatureComplianceTest` (117 tests)
+- **[doc/COMPLIANCE.md](doc/COMPLIANCE.md)** — SQL feature support matrix and dialect syntax differences across all 5 dialect variants, backed by `SqlFeatureComplianceTest` (117 tests)
 
 ### Grammar Files (EBNF)
 
@@ -153,7 +157,7 @@ Per-module overviews:
 - Sub-domain splits: expressions, functions, literals, operators, arithmetic,
   bitwise, radix, math-functions, ddl, dml, sql-expressions, transactions,
   window-functions, cte, grouping-sets, merge, pivot, streaming, per-dialect
-- **[HTML Grammar Documentation](docs/grammar/index.html)** -- Oracle SQL
+- **[HTML Grammar Documentation](doc/grammar/index.html)** -- Oracle SQL
   Reference-style railroad diagrams for every grammar rule (SVG, auto-generated)
 
 ---
@@ -199,7 +203,7 @@ flowchart BT
     STREAM[pex-sql-streaming<br/>Streaming SQL]
     DIALECT[pex-sql-dialects<br/>Oracle · MSSQL · MySQL · PostgreSQL]
     TOOLS[pex-tools<br/>Visualizer · Converter · DocGen]
-    ALL[pex-all<br/>Integration Tests]
+    ALL[pex-integration-tests<br/>Integration Tests]
 
     ARITH --> BASE
     CONV --> BASE
@@ -276,7 +280,7 @@ flowchart LR
 | -- **pex-nosql-core** | `ssg:pex-nosql-core` | In-memory NoSQL engine: Document store, `QueryEvaluator` (15 operators), `UpdateEvaluator` (7 operators), `AggregationEngine` (10 pipeline stages) |
 | -- **pex-nosql-dialects** | `ssg:pex-nosql-dialects` | MongoDB fluent API (`MongoQuery`/`MongoUpdate`/`MongoPipeline`) + CQL/Cassandra string dialect |
 | **pex-tools** | `ssg:pex-tools` | Railroad diagram visualizer (BNF + native ANTLR4), BNF↔ANTLR converter, grammar documentation generator |
-| **pex-all** | `ssg:pex-all` | Cross-module integration tests |
+| **pex-integration-tests** | `ssg:pex-integration-tests` | Cross-module integration tests |
 
 ### Build system
 
@@ -856,7 +860,7 @@ tests sequentially (parallel execution disabled for reliability).
 | pex-tools | 221 | Railroad diagram renderer (BNF + native ANTLR4), SVG/PNG exporters, BNF↔ANTLR converter, native ANTLR parser, grammar doc generator, Swing visualizer app |
 | pex-nosql-core | 198 | In-memory NoSQL engine, query evaluator (15 operators), update evaluator (7 operators), aggregation pipeline (10 stages), NoSQL plugin SPI |
 | pex-nosql-dialects | 185 | MongoDB fluent API (MongoQuery/MongoUpdate/MongoPipeline), CQL/Cassandra dialect, dialect-specific operations |
-| pex-all | 118 | Cross-module plugin loading, end-to-end pipelines, JIT round-trip, SQL sub-module integration, cross-dialect tests |
+| pex-integration-tests | 118 | Cross-module plugin loading, end-to-end pipelines, JIT round-trip, SQL sub-module integration, cross-dialect tests |
 | **Total** | **3,015** | |
 
 Testing stack: **JUnit 5.11**, **Mockito 5.14**, **AssertJ 3.27**.
@@ -969,11 +973,11 @@ pex/
       converter/         BnfToAntlrConverter, AntlrToBnfConverter, Antlr4Lexer
       converter/antlr/   AntlrExpression, AntlrRule, AntlrGrammar, AntlrGrammarParser
       docgen/            GrammarDocGenerator, MarkdownDiagramGenerator
-  pex-all/
+  pex-integration-tests/
     build.gradle.kts
     README.md
     src/test/java/     Cross-module integration tests
-  docs/
+  doc/
     grammar/             22 HTML files with SVG railroad diagrams
       index.html         Grammar documentation index page
   costs/
@@ -990,15 +994,15 @@ PEX includes auto-generated HTML grammar documentation with **railroad diagrams*
 
 | Module | Grammar Files | Rules | HTML Documentation |
 |--------|--------------|------:|-------------------|
-| pex-base | expressions, functions, literals, operators | 49 | [View](docs/grammar/base-expressions.html) |
-| pex-arithmetics | arithmetic, bitwise, radix, math-functions | 49 | [View](docs/grammar/arithmetic.html) |
-| pex-sql-core | ddl, dml, sql-expressions, transactions | 129 | [View](docs/grammar/sql-ddl.html) |
-| pex-sql-olap | window-functions, cte, grouping-sets, merge, pivot | 83 | [View](docs/grammar/olap-window-functions.html) |
-| pex-sql-streaming | streaming | 35 | [View](docs/grammar/streaming.html) |
-| pex-sql-dialects | oracle, mssql, mysql, postgresql | 97 | [View](docs/grammar/dialect-oracle.html) |
-| pex-nosql-core | nosql-query, nosql-operations | 28 | [View](docs/grammar/nosql-query.html) |
-| pex-nosql-dialects | mongodb, cassandra | 45 | [View](docs/grammar/nosql-mongodb.html) |
-| **Total** | **26 files** | **535** | [**Index**](docs/grammar/index.html) |
+| pex-base | expressions, functions, literals, operators | 49 | [View](doc/grammar/base-expressions.html) |
+| pex-arithmetics | arithmetic, bitwise, radix, math-functions | 49 | [View](doc/grammar/arithmetic.html) |
+| pex-sql-core | ddl, dml, sql-expressions, transactions | 129 | [View](doc/grammar/sql-ddl.html) |
+| pex-sql-olap | window-functions, cte, grouping-sets, merge, pivot | 83 | [View](doc/grammar/olap-window-functions.html) |
+| pex-sql-streaming | streaming | 35 | [View](doc/grammar/streaming.html) |
+| pex-sql-dialects | oracle, mssql, mysql, postgresql | 97 | [View](doc/grammar/dialect-oracle.html) |
+| pex-nosql-core | nosql-query, nosql-operations | 28 | [View](doc/grammar/nosql-query.html) |
+| pex-nosql-dialects | mongodb, cassandra | 45 | [View](doc/grammar/nosql-mongodb.html) |
+| **Total** | **26 files** | **535** | [**Index**](doc/grammar/index.html) |
 
 Each HTML page contains:
 - Table of contents with all rules

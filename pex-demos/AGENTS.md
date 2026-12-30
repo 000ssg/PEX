@@ -15,6 +15,7 @@ command to exercise the full surface.
 
 - `ssg.pex.demo` — DemoRunner
 - `ssg.pex.demo.{simple,nosql,olap,streaming,benchmark,tools}` — one demo per scenario
+- `ssg.pex.Pex` — full-API demonstration (single `main`, all capabilities)
 
 ## Module Invariants
 

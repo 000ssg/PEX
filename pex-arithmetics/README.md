@@ -4,7 +4,7 @@ Arithmetic expression plugin for PEX. Provides numeric operation handlers, math
 functions, type conversion functions, radix utilities, and an expression grammar.
 Registers everything automatically via the `PexPlugin` SPI.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 

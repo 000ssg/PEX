@@ -1,4 +1,4 @@
-# pex-sql-olap — Code Overview
+# pex-sql-olap — Architecture
 
 > Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
 

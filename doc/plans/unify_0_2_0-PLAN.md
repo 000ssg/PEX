@@ -28,7 +28,7 @@ discipline as lego-flow master:
 **Interop**: N/A as a new module for PEX itself (no external reference
 implementations to interop with; PEX is the engine). PEX↔MDB↔MDB-SQL
 interoperability is covered on the MDB-SQL branch (its `interop-tests` module).
-PEX's `pex-all` cross-module integration tests serve the in-project interop role.
+PEX's `pex-integration-tests` cross-module integration tests serve the in-project interop role.
 
 ## 2. Gap matrix (measured 2026-12-30, `unify_0_2_0` @ 351dfdf)
 

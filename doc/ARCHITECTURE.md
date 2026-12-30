@@ -1,7 +1,7 @@
-# PEX — Code Overview
+# PEX — Architecture
 
 > Cross-reference: module-level overviews are linked in each module's own doc/ARCHITECTURE.md.
-> See: [pex-base](pex-base/doc/ARCHITECTURE.md) | [pex-arithmetics](pex-arithmetics/doc/ARCHITECTURE.md) | [pex-converter](pex-converter/doc/ARCHITECTURE.md) | [pex-sql](pex-sql/doc/ARCHITECTURE.md) | [pex-tools](pex-tools/doc/ARCHITECTURE.md) | [pex-all](pex-all/doc/ARCHITECTURE.md)
+> See: [pex-base](pex-base/doc/ARCHITECTURE.md) | [pex-arithmetics](pex-arithmetics/doc/ARCHITECTURE.md) | [pex-converter](pex-converter/doc/ARCHITECTURE.md) | [pex-sql](pex-sql/doc/ARCHITECTURE.md) | [pex-nosql](pex-nosql/doc/ARCHITECTURE.md) | [pex-tools](pex-tools/doc/ARCHITECTURE.md) | [pex-integration-tests](pex-integration-tests/doc/ARCHITECTURE.md) | [pex-demos](pex-demos/doc/ARCHITECTURE.md)
 
 ---
 
@@ -13,7 +13,7 @@
 - [Key Architectural Decisions](#key-architectural-decisions)
 - [Secondary Design Decisions](#secondary-design-decisions)
 - [Inconsistencies, Inefficiencies, and Ambiguities](#inconsistencies-inefficiencies-and-ambiguities)
-- [Test Coverage Summary](#test-coverage-summary)
+- [Test Coverage](#test-coverage)
 - [Build System](#build-system)
 
 ---
@@ -45,14 +45,18 @@ pex/                           # Root project (Maven + Gradle dual build)
 │   ├── pex-sql-olap/          # Window functions, CTEs, CUBE/ROLLUP, MERGE, PIVOT
 │   ├── pex-sql-streaming/     # Streaming SQL with tumbling/hopping/sliding/session windows
 │   └── pex-sql-dialects/      # Oracle, MSSQL, MySQL, PostgreSQL + special engines
+├── pex-nosql/                 # NoSQL parent module (no source, aggregates sub-modules)
+│   ├── pex-nosql-core/        # Document store, query/update/aggregation evaluators
+│   └── pex-nosql-dialects/    # MongoDB fluent API + CQL/Cassandra string dialect
 ├── pex-tools/                 # Visualizer, BNF↔ANTLR converter, HTML doc generator
-├── pex-all/                   # Integration tests + Pex.java demonstration
+├── pex-integration-tests/                   # Cross-module integration tests (no main code)
+├── pex-demos/                 # Runnable usage demonstrations (not published)
 ├── grammar/                   # ANTLR4 sample grammars (12 .g4 files)
-├── docs/grammar/              # Generated HTML grammar docs (22 files, 462 railroad diagrams)
+├── doc/grammar/               # Generated HTML grammar docs (22 files, 462 railroad diagrams)
 └── costs/                     # Build cost and effort report
 ```
 
-**Total**: ~350 Java source files, ~69 700 lines of code, 3 015 tests.
+**Total**: ~350 Java source files, ~69 700 lines of code.
 
 ---
 
@@ -87,9 +91,20 @@ The alternative — a single `pex-sql` module — would have bundled all dialect
 
 Developer tooling: railroad diagram renderer, SVG/PNG exporter, BNF↔ANTLR4 converter, HTML grammar documentation generator, and a Swing visualizer app. Kept separate because these have Swing/AWT dependencies not appropriate for a library or server environment.
 
-### pex-all
+### pex-nosql (multi-sub-module)
 
-No production code; contains only integration tests and `Pex.java` (a demonstration class). This module depends on all other modules, making it the natural place for cross-module tests.
+- **pex-nosql-core** — the dialect-free NoSQL engine: in-memory document store plus pure evaluators for query (15 operators), update (7 operators) and aggregation (10 pipeline stages).
+- **pex-nosql-dialects** — the dialect front-ends: the MongoDB fluent API and the CQL (Cassandra) string dialect. Every builder method maps 1:1 onto a documented core operator, so a new dialect adds a mapping, never engine logic.
+
+The core/dialects split mirrors pex-sql: the engine stays dialect-free and consumer-facing front-ends stay swappable.
+
+### pex-integration-tests
+
+No main code; contains only the cross-module integration test suite. This module depends on all other modules, making it the natural place for cross-module tests. Because it ships no main code, its jar is empty by design and it measures 0/0 in the coverage gate (skipped).
+
+### pex-demos
+
+Runnable usage demonstrations of every PEX capability (one `main` class per scenario plus the full-API `ssg.pex.Pex` demo), executed by `DemoRunner` / the `runAllDemos` Gradle task. Demos are built in the reactor but excluded from publishing and from the coverage scope — they exist to be run, not shipped.
 
 ---
 
@@ -202,26 +217,16 @@ Each dialect parser (`OracleParser`, `MysqlParser`, `PostgresqlParser`, etc.) us
 
 ---
 
-## Test Coverage Summary
+## Test Coverage
 
-| Module | Tests | Notable Uncovered Areas |
-|--------|-------|------------------------|
-| pex-base | 522 | `ArithmeticsPlugin` SPI wiring (integration-tested only) |
-| pex-arithmetics | 288 | `ArithmeticsGrammarProvider`, `ArithmeticHandlerProvider` (integration-tested only) |
-| pex-converter | 218 | `ConverterPlugin` SPI wiring (integration-tested only) |
-| pex-sql-core | 509 | — |
-| pex-sql-olap | 167 | — |
-| pex-sql-streaming | 160 | — |
-| pex-sql-dialects | 256 | — |
-| pex-tools | 221 | — |
-| pex-all (integration) | 118 | — |
-| **Total** | **3 015** | |
+Per-module test counts live in each module README's `Tests` shield (the
+single home for the count). Line-coverage policy and per-module floors:
+root `build.gradle.kts` `coverageFloors` + [doc/plans/coverage/WIP_COVERAGE.md](plans/coverage/WIP_COVERAGE.md).
 
-New tests added in this session (+55):
-- `TelemetryTest` (18 tests) — `ParseEvent`, `ExecuteEvent`, `ScopeEvent`, `ErrorEvent`, `PexTelemetryListener`
-- `PreconditionsTest` (11 tests) — `requireNonNull`, `requireTrue`, `requireNotEmpty`
-- `SourceLocationTest` (10 tests) — all factory methods, `toString()` branches, equality
-- `RadixHandlerTest` (16 tests) — `RadixLiteralNode.parse()`, `literalValue()`, `toRadixString()`, `RadixHandler.handle()`, `RadixHandler.parseRadixLiteral()`
+Known integration-tested-only areas (no unit tests by design): SPI wiring
+classes in pex-base (`ArithmeticsPlugin`), pex-arithmetics
+(`ArithmeticsGrammarProvider`, `ArithmeticHandlerProvider`) and
+pex-converter (`ConverterPlugin`).
 
 ---
 

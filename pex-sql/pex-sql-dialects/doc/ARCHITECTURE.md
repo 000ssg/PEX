@@ -1,4 +1,4 @@
-# pex-sql-dialects — Code Overview
+# pex-sql-dialects — Architecture
 
 > Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
 

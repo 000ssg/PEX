@@ -1,4 +1,4 @@
-# pex-sql-streaming — Code Overview
+# pex-sql-streaming — Architecture
 
 > Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
 

@@ -5,7 +5,7 @@ include("pex-base")
 include("pex-arithmetics")
 include("pex-converter")
 include("pex-tools")
-include("pex-all")
+include("pex-integration-tests")
 
 // Parent aggregator projects (Maven pom-style)
 include(":pex-sql")

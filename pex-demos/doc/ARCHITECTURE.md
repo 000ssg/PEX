@@ -18,6 +18,7 @@ flowchart LR
     R --> S4[streaming: windows]
     R --> S5[benchmark]
     R --> S6[tools: grammar visualizer]
+    R -.-> P[ssg.pex.Pex<br/>full-API demo, standalone main]
 ```
 
 ### Key decisions

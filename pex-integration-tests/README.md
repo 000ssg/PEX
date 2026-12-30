@@ -1,10 +1,10 @@
-# pex-all
+# pex-integration-tests
 
 Integration tests module for PEX. Contains cross-module tests that verify all
 PEX modules work together correctly -- plugin auto-discovery, end-to-end
 pipelines from grammar through execution, and JIT compilation round-trips.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 
@@ -61,7 +61,7 @@ when all modules are on the classpath.
 
 ```bash
 # Run only integration tests
-mvn test -pl pex-all
+mvn test -pl pex-integration-tests
 
 # Run from the root (builds all modules first)
 mvn verify
@@ -71,7 +71,7 @@ mvn verify
 
 ```bash
 # Run only integration tests
-./gradlew :pex-all:test
+./gradlew :pex-integration-tests:test
 
 # Run all tests including integration
 ./gradlew test
@@ -87,7 +87,7 @@ pie title Test Distribution (1072 total)
     "pex-sql (319)" : 319
     "pex-arithmetics (175)" : 175
     "pex-converter (141)" : 141
-    "pex-all (53)" : 53
+    "pex-integration-tests (53)" : 53
 ```
 
 ## Test Coverage

@@ -1,7 +1,7 @@
 # pex-sql — Code Overview
 
-> Part of the PEX multi-module project. See [top-level CODE_OVERVIEW.md](../docs/CODE_OVERVIEW.md) for project-wide context.
-> Sub-module overviews: [pex-sql-core](pex-sql-core/CODE_OVERVIEW.md) | [pex-sql-olap](pex-sql-olap/CODE_OVERVIEW.md) | [pex-sql-streaming](pex-sql-streaming/CODE_OVERVIEW.md) | [pex-sql-dialects](pex-sql-dialects/CODE_OVERVIEW.md)
+> Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
+> Sub-module overviews: [pex-sql-core](pex-sql-core/doc/ARCHITECTURE.md) | [pex-sql-olap](pex-sql-olap/doc/ARCHITECTURE.md) | [pex-sql-streaming](pex-sql-streaming/doc/ARCHITECTURE.md) | [pex-sql-dialects](pex-sql-dialects/doc/ARCHITECTURE.md)
 
 ---
 
@@ -13,13 +13,14 @@
 
 ## Sub-Module Summary
 
-| Sub-module | Description | Tests |
-|------------|-------------|-------|
-| [pex-sql-core](pex-sql-core/CODE_OVERVIEW.md) | SQL tokenizer, parser, in-memory DBMS, DML/DDL/query executors, transactions | 509 |
-| [pex-sql-olap](pex-sql-olap/CODE_OVERVIEW.md) | Window functions, CTEs, CUBE/ROLLUP, MERGE, PIVOT | 167 |
-| [pex-sql-streaming](pex-sql-streaming/CODE_OVERVIEW.md) | CREATE STREAM, tumbling/hopping/sliding/session windows, watermarks | 160 |
-| [pex-sql-dialects](pex-sql-dialects/CODE_OVERVIEW.md) | Oracle, MSSQL, MySQL, PostgreSQL, special engines (columnar, time-series, full-text, spatial) | 256 |
-| **Total** | | **1 092** |
+| Sub-module | Description |
+|------------|-------------|
+| [pex-sql-core](pex-sql-core/doc/ARCHITECTURE.md) | SQL tokenizer, parser, in-memory DBMS, DML/DDL/query executors, transactions |
+| [pex-sql-olap](pex-sql-olap/doc/ARCHITECTURE.md) | Window functions, CTEs, CUBE/ROLLUP, MERGE, PIVOT |
+| [pex-sql-streaming](pex-sql-streaming/doc/ARCHITECTURE.md) | CREATE STREAM, tumbling/hopping/sliding/session windows, watermarks |
+| [pex-sql-dialects](pex-sql-dialects/doc/ARCHITECTURE.md) | Oracle, MSSQL, MySQL, PostgreSQL, special engines (columnar, time-series, full-text, spatial) |
+
+> Test counts: see each sub-module README `Tests` shield (the single home for the count).
 
 ---
 

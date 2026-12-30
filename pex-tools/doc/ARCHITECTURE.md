@@ -1,6 +1,6 @@
 # pex-tools — Code Overview
 
-> Part of the PEX multi-module project. See [top-level CODE_OVERVIEW.md](../docs/CODE_OVERVIEW.md) for project-wide context.
+> Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
 
 ---
 

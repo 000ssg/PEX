@@ -1,7 +1,7 @@
 # PEX — Code Overview
 
-> Cross-reference: module-level overviews are linked in each module's own CODE_OVERVIEW.md.
-> See: [pex-base](pex-base/CODE_OVERVIEW.md) | [pex-arithmetics](pex-arithmetics/CODE_OVERVIEW.md) | [pex-converter](pex-converter/CODE_OVERVIEW.md) | [pex-sql](pex-sql/CODE_OVERVIEW.md) | [pex-tools](pex-tools/CODE_OVERVIEW.md) | [pex-all](pex-all/CODE_OVERVIEW.md)
+> Cross-reference: module-level overviews are linked in each module's own doc/ARCHITECTURE.md.
+> See: [pex-base](pex-base/doc/ARCHITECTURE.md) | [pex-arithmetics](pex-arithmetics/doc/ARCHITECTURE.md) | [pex-converter](pex-converter/doc/ARCHITECTURE.md) | [pex-sql](pex-sql/doc/ARCHITECTURE.md) | [pex-tools](pex-tools/doc/ARCHITECTURE.md) | [pex-all](pex-all/doc/ARCHITECTURE.md)
 
 ---
 

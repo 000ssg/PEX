@@ -1,6 +1,6 @@
 # pex-sql-dialects — Code Overview
 
-> Part of the PEX multi-module project. See [pex-sql overview](../docs/CODE_OVERVIEW.md) and [top-level CODE_OVERVIEW.md](../../docs/CODE_OVERVIEW.md).
+> Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
 
 ---
 
@@ -64,7 +64,7 @@ Parsers detect dialect syntax by searching for keywords/operators in the SQL str
 
 ### OracleExecutor Post-Processing Overhead
 
-`applyOracleFunctions()` re-executes `SELECT *` after the main query completes, then evaluates Oracle function expressions row-by-row. For large result sets this is O(N) extra work. See [top-level inconsistencies](../../docs/CODE_OVERVIEW.md#inconsistencies-inefficiencies-and-ambiguities).
+`applyOracleFunctions()` re-executes `SELECT *` after the main query completes, then evaluates Oracle function expressions row-by-row. For large result sets this is O(N) extra work. See [top-level inconsistencies](../../../doc/ARCHITECTURE.md#inconsistencies-inefficiencies-and-ambiguities).
 
 ---
 

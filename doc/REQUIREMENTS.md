@@ -1054,3 +1054,31 @@ This document should be updated with each significant feature addition or requir
 **Document Version**: 2.0
 **Total Commits Documented**: 18
 **Project Status**: Active Development
+
+## Commit: unify_0_2_0 — discipline unification, Phase 1: structure & docs (2026-12-30)
+
+### Change
+Branch `unify_0_2_0` cut from master (incl. cleanup-1). Global documentation
+structure unified to the lego-flow master discipline:
+
+- `REQUIREMENTS.md` → `doc/REQUIREMENTS.md`; `docs/` merged into `doc/`
+  (CODE_OVERVIEW → `doc/ARCHITECTURE.md`; COMPLIANCE, NOSQL_COMPLIANCE,
+  grammar docs moved in).
+- `doc/DOCUMENTATION_PRINCIPLES.md` (cloned policy) and
+  `doc/AGENTS_test_patterns.md` (test patterns tier) created.
+- Root `AGENTS.md` extended to the full guide (doc scoping, module structure,
+  build consistency, coverage policy, CI label policy, verification checklist).
+- `PROGRESS.md` created (live status of the effort).
+- Per module (12 leaves): `AGENTS.md` + `CLAUDE.md` symlink, `doc/ARCHITECTURE.md`
+  (renamed from CODE_OVERVIEW.md; created for pex-nosql-core/dialects, pex-demos),
+  `doc/REQUIREMENTS.md` seeded, `doc/COMPLIANCE.md` where spec-applicable
+  (pex-sql-core, pex-sql-dialects, pex-nosql-core).
+- Volatile test counts removed from `pex-sql/doc/ARCHITECTURE.md` (home =
+  README Tests badge).
+
+### REFERENCES
+- pex-base, pex-arithmetics, pex-converter, pex-sql-core, pex-sql-olap,
+  pex-sql-streaming, pex-sql-dialects, pex-nosql-core, pex-nosql-dialects,
+  pex-tools, pex-all, pex-demos — each: AGENTS.md/CLAUDE.md added,
+  doc/REQUIREMENTS.md seeded, ARCHITECTURE renamed/created.
+- `doc/plans/unify_0_2_0-PLAN.md` + `unify_0_2_0-WIP.md` — effort plan and decisions log.

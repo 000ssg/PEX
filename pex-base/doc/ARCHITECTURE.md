@@ -1,6 +1,6 @@
 # pex-base — Code Overview
 
-> Part of the PEX multi-module project. See [top-level CODE_OVERVIEW.md](../docs/CODE_OVERVIEW.md) for project-wide context.
+> Part of the PEX multi-module project. See [project architecture](../../doc/ARCHITECTURE.md) for project-wide context.
 
 ---
 
@@ -147,6 +147,6 @@ All nodes carry `SourceLocation` and `Map<String, Object> metadata`.
 
 ## Known Limitations
 
-- `PluginRegistry` is a JVM-global singleton; it can behave unexpectedly in classpath-isolated environments (OSGi, module layers). See the [top-level inconsistencies section](../docs/CODE_OVERVIEW.md#inconsistencies-inefficiencies-and-ambiguities).
+- `PluginRegistry` is a JVM-global singleton; it can behave unexpectedly in classpath-isolated environments (OSGi, module layers). See the [top-level inconsistencies section](../../doc/ARCHITECTURE.md#inconsistencies-inefficiencies-and-ambiguities).
 - `BnfParser` does not support Unicode escape sequences in terminal strings (`'A'`).
 - Regex terminals in EBNF are evaluated via `java.util.regex` at parse time — there is no pre-compilation cache.

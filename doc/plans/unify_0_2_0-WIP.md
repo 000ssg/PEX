@@ -103,9 +103,9 @@ Baseline table (measured 2026-12-30, fresh instrumented run, JDK 25, JaCoCo 0.8.
 - [x] verification: BOTH reactors clean test — 3130 tests / 0 failures, identical counts (Maven `mvn clean test` + Gradle `clean test --rerun-tasks`); gate PASS
 
 ### Phase 5 — CI
-- [ ] ci.yml re-shape (label policy, real coverage-gate job)
-- [ ] release.yml / publish-hotfix.yml verified current
-- [ ] commit + REQUIREMENTS entry
+- [x] ci.yml re-shape: ubuntu always-on (no OS matrix); `run-macos` / `run-windows` on-demand labels; coverage gate REAL (opt-in JaCoCo `-PenableCoverage=true` + `jacocoCoverageGate` per-module+aggregate floors, missing exec hard-fail) on push or `run-coverage` label; `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24`; old nominal gate (Maven aggregate report upload, `skip-coverage` label) removed
+- [x] release.yml / publish-hotfix.yml verified current (Gradle publish; publish-hotfix default branch bumped release-v0.1.0-fix → release-v0.2.0-fix)
+- [x] commit + REQUIREMENTS entry
 
 ### Phase 6 — Final verification
 - [ ] checklist: both builds green, gate passes, docs verified against code (structural/numerical/semantic per DOCUMENTATION_PRINCIPLES §6)

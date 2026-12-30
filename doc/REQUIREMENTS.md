@@ -1222,3 +1222,30 @@ structure unified to the lego-flow master discipline:
 - pex-nosql: pex-nosql-dialects (SPI + CORE default + router), pex-nosql-dialect-mongodb, pex-nosql-dialect-cassandra, pex-nosql-dialects-integration-tests — see each module's `doc/REQUIREMENTS.md` initial entry.
 - pex-nosql-core: TTL clock seam + pin tests (Phase 4).
 - pex-integration-tests, pex-demos: vendor-dialect dependencies added (split).
+
+
+---
+
+## Commit: unify_0_2_0 — Phase 5 (CI) (2026-12-31)
+
+### Change
+- `ci.yml` re-shaped to the lego-flow label policy: ubuntu is the
+  always-on platform (the ubuntu+macos matrix was replaced); `run-macos`
+  and `run-windows` remain on-demand PR labels; the coverage gate is now a
+  REAL gate — the opt-in JaCoCo run (`-PenableCoverage=true`) plus
+  `jacocoTestReport` + `jacocoCoverageGate` (per-module LINE floors,
+  aggregate floor, missing-exec hard-fail) — and runs automatically on
+  push to `master`/`productize` or on PR with the `run-coverage` label
+  (the old nominal gate ran a Maven aggregate-report upload gated by a
+  `skip-coverage` label — no enforcement). `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`
+  added at workflow level.
+- `publish-hotfix.yml`: default release branch bumped
+  `release-v0.1.0-fix` → `release-v0.2.0-fix` (version line is now
+  0.2.0-SNAPSHOT). `release.yml` verified current (tag-triggered,
+  Gradle publish — non-published modules excluded in the root build).
+
+### Verification
+- Workflow syntax reviewed against lego-flow master ci.yml (label policy,
+  gate shape, node pin). The gate command itself was exercised locally
+  (`./gradlew jacocoCoverageGate -PenableCoverage=true` — PASS, Phase 4B
+  re-baseline).

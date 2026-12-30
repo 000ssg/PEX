@@ -1,81 +1,61 @@
 # pex-sql-dialects — Architecture
 
-> Part of the PEX multi-module project. See [pex-sql overview](../../doc/ARCHITECTURE.md) and [project architecture](../../../doc/ARCHITECTURE.md).
-
----
+> Part of the PEX multi-module project. See [project architecture](../../../doc/ARCHITECTURE.md) for project-wide context.
 
 ## Purpose
 
-`pex-sql-dialects` provides vendor-specific SQL execution and four specialized storage engines:
+The shared, pluggable SQL dialect layer: SPI + discovery + routing + the
+default ANSI dialect. Each vendor dialect and special engine is its own
+deployable module implementing the SPI.
 
-- **Oracle dialect** — CONNECT BY, ROWNUM, NVL, DECODE, TO_CHAR, REGEXP_LIKE, hierarchical queries, dual table, anonymous blocks
-- **MSSQL dialect** — TOP, CROSS APPLY, ISNULL, CONVERT, DATEDIFF, STUFF, FORMAT, OFFSET/FETCH
-- **MySQL dialect** — REPLACE INTO, ON DUPLICATE KEY UPDATE, IF, IFNULL, LOCATE, DATE_FORMAT, LPAD/RPAD
-- **PostgreSQL dialect** — ON CONFLICT (upsert), RETURNING, `::` type cast, ILIKE, DISTINCT ON, GENERATE_SERIES, ARRAY, DO $$ blocks, 25+ functions
-- **Special engines**: `ColumnarEngine` (vectorized aggregation), `TimeSeriesEngine` (SAMPLE BY, FILL), `FullTextEngine` (MATCH/AGAINST, CONTAINS), `SpatialEngine` (ST_Distance, ST_Contains, ST_Intersects)
+## Design
 
----
-
-## Package Structure
-
-```
-ssg.pex.sql.dialects
-├── DialectsPlugin              SPI PexPlugin (load order 230)
-├── DialectDatabase             facade selecting parser/executor/functions by DialectType enum
-├── DialectFunctionRegistry     name→NativeFunction map; functionNames() for external inspection
-├── oracle/
-│   ├── OracleParser, OracleExecutor, OracleFunctions, OracleNodes
-├── mssql/
-│   ├── MssqlParser, MssqlExecutor, MssqlFunctions, MssqlNodes
-├── mysql/
-│   ├── MysqlParser, MysqlExecutor, MysqlFunctions, MysqlNodes
-├── postgresql/
-│   ├── PostgresqlParser, PostgresqlExecutor, PostgresqlFunctions, PostgresqlNodes
-└── engines/
-    ├── ColumnarEngine          vectorized GROUP BY / aggregation
-    ├── TimeSeriesEngine        SAMPLE BY, FILL, time-bucket queries
-    ├── FullTextEngine          MATCH/AGAINST, CONTAINS/FREETEXT
-    └── SpatialEngine           ST_* geometric functions
+```mermaid
+flowchart LR
+    P[DialectsPlugin<br/>PexPlugin, load order 230] -->|initialize| R[SqlDialectRegistry]
+    SL[META-INF/services<br/>one file per dialect jar] -->|ServiceLoader| R
+    D[DialectDatabase<br/>DialectType] -->|resolve at construction| R
+    R -->|ANSI| A[AnsiSqlDialect<br/>this module]
+    R -->|ORACLE ... | V[Vendor dialect module]
+    R -->|COLUMNAR ... | E[pex-sql-engines]
+    A --> C[pex-sql-core engine]
+    D -->|registerFunctions before 1st statement| F[DialectFunctionRegistry]
 ```
 
----
+### Key decisions
 
-## Dialect Pattern
+- **Pluggable SPI** — `SqlDialect` (type / execute / registerFunctions /
+  engine) is the only contract. Discovery via `ServiceLoader` is idempotent
+  and lazy; `DialectDatabase` construction is fail-fast and registers the
+  dialect's functions before the first statement, so `functionRegistry()`
+  is fully populated from construction time.
+- **Default dialect in the shared module** — `AnsiSqlDialect` (delegating
+  to the pex-sql-core standard engine) guarantees at least one working
+  dialect without any extra dependency; vendor dialects layer on top.
+- **Engines as dialects** — engine modules implement `SqlDialect.engine(db)`
+  to expose their per-database stateful engine; `DialectDatabase.engine()`
+  returns it untyped, callers cast.
+- **Split jars, same packages** — dialect modules keep the original
+  `ssg.pex.sql.dialects.<vendor>` packages; consumers of the public API
+  compile unchanged, but deployment can now ship a subset of dialects.
 
-Each dialect follows the same four-class pattern:
-1. **Parser** — regex-based heuristic detection of dialect-specific syntax; delegates to `SqlParser` for shared SQL and handles dialect extensions
-2. **Executor** — overrides/augments `InMemoryDatabase` execution for dialect-specific statements (e.g., `executeUpsert` for MySQL, `applyOracleFunctions` for Oracle)
-3. **Functions** — `DialectFunctionRegistry` populated with dialect-specific native functions
-4. **Nodes** — additional AST node records for dialect-specific constructs (e.g., `PostgresqlNodes.ArrayLiteral`, `OracleNodes.ConnectByClause`)
+### Dialect pattern (in the dialect modules)
 
-`DialectDatabase` is the consumer-facing entry point: given a `DialectType` (ORACLE, MSSQL, MYSQL, POSTGRESQL, or ANSI), it selects and initialises the correct parser, executor, and function registry.
+Each vendor dialect follows the same four-class pattern:
+1. **Parser** — heuristic detection of dialect-specific syntax; delegates
+   to `SqlParser` for shared SQL
+2. **Executor** — augments `InMemoryDatabase` execution for dialect
+   statements; cached per `InMemoryDatabase` (IdentityHashMap) in the
+   dialect's SPI adapter
+3. **Functions** — populates `DialectFunctionRegistry` via
+   `registerFunctions`
+4. **Nodes** — additional AST node records for dialect constructs
 
----
+### Known issues
 
-## Known Issues
-
-### Dialect Detection by Regex
-
-Parsers detect dialect syntax by searching for keywords/operators in the SQL string (e.g., `"::"` for PostgreSQL, `"ILIKE"` for PostgreSQL/MySQL). This can fail for:
-- SQL strings that contain dialect keywords in string literals or comments
-- Queries mixing constructs from multiple dialects
-
-**Proposal**: Introduce explicit `DialectHint` parameter on `DialectDatabase.execute()`.
-
-### OracleExecutor Post-Processing Overhead
-
-`applyOracleFunctions()` re-executes `SELECT *` after the main query completes, then evaluates Oracle function expressions row-by-row. For large result sets this is O(N) extra work. See [top-level inconsistencies](../../../doc/ARCHITECTURE.md#inconsistencies-inefficiencies-and-ambiguities).
-
----
-
-## Tests
-
-| Test Class | Count | What It Covers |
-|------------|-------|----------------|
-| OracleDialectTest | 55 | CONNECT BY, ROWNUM, NVL, DECODE, DUAL, anonymous blocks |
-| MssqlDialectTest | 48 | TOP, CROSS APPLY, ISNULL, CONVERT, STUFF |
-| MysqlDialectTest | 45 | REPLACE, ON DUPLICATE KEY, IF/IFNULL |
-| PostgresqlDialectTest | 63 | ON CONFLICT, RETURNING, ::, ILIKE, ARRAY, GENERATE_SERIES |
-| SpecialEngineTest | 25 | ColumnarEngine, TimeSeriesEngine, FullTextEngine, SpatialEngine |
-| RealWorldDialectTest | 20 | cross-dialect, realistic queries |
-| **Total** | **256** | |
+- **Dialect detection by regex** — parsers detect dialect syntax by keyword
+  search in the SQL string; keywords inside string literals or comments are
+  not excluded. Proposal: explicit `DialectHint` on `DialectDatabase.execute()`.
+- **Oracle post-processing overhead** — `applyOracleFunctions()` (in
+  pex-sql-dialect-oracle) re-executes `SELECT *` after the main query,
+  O(N) extra work for large result sets.

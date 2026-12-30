@@ -99,15 +99,20 @@ if (enableCoverage) {
 // that leaves room to climb toward the 80 % uniform target. Raise an entry
 // here once the module's coverage climbs. Override any floor:
 // -PcoverageFloorOverride=0.90
-// unify_0_2_0 baseline (2026-12-30, JaCoCo 0.8.14, JDK 25): modules measured
-// below 80 % get a ratcheted floor at the next lower 5 % step (room to climb);
-// the rest ride the 80 % default. History: doc/plans/coverage/WIP_COVERAGE.md.
+// Baseline (2026-12-30, JaCoCo 0.8.14, JDK 25): modules measured below 80 %
+// get a ratcheted floor at the next lower 5 % step (room to climb); the rest
+// ride the 80 % default. The Phase 4B dialect split (per-dialect modules)
+// re-baselined the dialect modules on 2026-12-31 — per-module reports no
+// longer count tests that run in another module (compliance suites moved to
+// the dialects-integration-tests modules), so split modules start lower.
+// History: doc/plans/coverage/WIP_COVERAGE.md.
 val coverageFloors: Map<String, Double> = mapOf(
     "pex-arithmetics" to 0.40,                  // baseline 44.98 %
     "pex-converter" to 0.75,                    // baseline 77.22 %
-    "pex-nosql/pex-nosql-dialects" to 0.70,     // baseline 73.32 %
-    "pex-sql/pex-sql-dialects" to 0.75,         // baseline 78.72 %
-    "pex-sql/pex-sql-olap" to 0.75              // baseline 77.36 %
+    "pex-sql/pex-sql-olap" to 0.75,             // baseline 77.36 %
+    "pex-sql/pex-sql-dialect-mssql" to 0.65,    // split baseline 66.08 %
+    "pex-sql/pex-sql-dialect-oracle" to 0.65,   // split baseline 67.89 %
+    "pex-nosql/pex-nosql-dialect-mongodb" to 0.60  // split baseline 60.87 %
 )
 // Aggregate ratcheted at the baseline (79.97 % after moving the Pex.java demo
 // class to pex-demos); raise to 0.80 once Phase 4 lifts module coverage.
@@ -178,7 +183,7 @@ val parentAggregatorProjects = setOf("pex-sql", "pex-nosql")
 // Non-published modules: built and tested in the reactor, but never deployed
 // to GitHub Packages. pex-demos = usage examples; pex-integration-tests = cross-module
 // integration tests (its jar is empty by design — no main code).
-val nonPublishedProjects = setOf("pex-demos", "pex-integration-tests")
+val nonPublishedProjects = setOf("pex-demos", "pex-integration-tests", "pex-sql-dialects-integration-tests", "pex-nosql-dialects-integration-tests")
 
 subprojects.forEach { subproject ->
     if (subproject.name in nonPublishedProjects) return@forEach

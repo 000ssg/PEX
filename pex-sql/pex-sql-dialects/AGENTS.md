@@ -6,29 +6,32 @@
 
 ## Module Purpose
 
-Vendor dialects on top of pex-sql-core — Oracle, MSSQL, MySQL, PostgreSQL —
-plus special engines (columnar, time-series, full-text, spatial).
+The pluggable SQL dialect layer: `SqlDialect` SPI + ServiceLoader registry
++ the `DialectDatabase` router + the **default ANSI dialect**. Vendor
+dialects (oracle/mssql/mysql/postgresql) and special engines live in their
+own modules and register through the SPI.
 
 ## Package Structure
 
-- `ssg.pex.sql.dialects.oracle` — OracleFunctions, OracleNodes, OracleParser
-- `ssg.pex.sql.dialects.mssql` — MSSQL functions/nodes/parser
-- `ssg.pex.sql.dialects.mysql` — MySQL functions/nodes/parser
-- `ssg.pex.sql.dialects.postgresql` — PostgreSQL functions/nodes/parser
-- `ssg.pex.sql.dialects.engines` — columnar, time-series, full-text, spatial engines
+- `ssg.pex.sql.dialects` — `SqlDialect`, `SqlDialectRegistry`, `DialectDatabase`,
+  `DialectFunctionRegistry`, `AnsiSqlDialect`, `DialectsPlugin`
 
 ## Module Invariants
 
-- A dialect = parser variation + function set + node extensions composing
-  over the core pipeline — never a fork of the core executor.
-- **Known quirk (documented in doc/ARCHITECTURE.md)**: `applyOracleFunctions()`
-  re-executes `SELECT *` after the main query and evaluates expressions
-  row-by-row (O(N) extra work for large result sets). New Oracle functions
-  must not deepen this pattern without a REQUIREMENTS entry.
-- Feature-compliance matrix per dialect: [doc/COMPLIANCE.md](doc/COMPLIANCE.md)
-  — the test count lives in the README badge.
+- **No compile-time dialect imports** — this module must never import from
+  `pex-sql-dialect-*` or `pex-sql-engines`. A new import is a pluggability
+  regression.
+- **Fail-fast construction** — `new DialectDatabase(db, ORACLE)` without
+  `pex-sql-dialect-oracle` on the classpath throws `IllegalStateException`
+  naming the missing module; do not weaken this to first-statement failure.
+- **At least one dialect always ships here** — `AnsiSqlDialect` is the
+  default; removing it breaks the "works with core + dialects only" deploy.
+- Dialect discovery is triggered by the plugin SPI (`DialectsPlugin.initialize`)
+  and lazily by the first registry lookup.
 
 ## Testing
 
-- Per-dialect: golden parse tests (dialect-specific syntax), function-table
-  tests, and the compliance suite that drives the matrix.
+- SPI contract tests (registry discovery, fail-fast message, test hooks)
+  and router tests for the ANSI default. Per-dialect suites live in the
+  dialect modules; cross-dialect compliance in
+  [pex-sql-dialects-integration-tests](../pex-sql-dialects-integration-tests/).

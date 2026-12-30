@@ -21,7 +21,7 @@ arithmetic/SQL/NoSQL function surface, AST-to-source converters (7 languages,
 JIT), a SQL engine (parser, in-memory DBMS, OLAP, streaming, dialects) and a
 NoSQL engine (document store, query/update/aggregation, MongoDB + CQL dialects).
 
-- **Modules**: 12 leaves + 2 parent aggregators (`pex-sql`, `pex-nosql`) + `pex-demos`
+- **Modules**: 21 leaves + 2 parent aggregators (`pex-sql`, `pex-nosql`) + `pex-demos`
 - **JDK**: 25
 
 ---

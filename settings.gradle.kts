@@ -17,8 +17,19 @@ include("pex-sql:pex-sql-olap")
 include("pex-sql:pex-sql-streaming")
 include("pex-sql:pex-sql-dialects")
 
+include("pex-sql:pex-sql-dialect-oracle")
+include("pex-sql:pex-sql-dialect-mssql")
+include("pex-sql:pex-sql-dialect-mysql")
+include("pex-sql:pex-sql-dialect-postgresql")
+include("pex-sql:pex-sql-engines")
+include("pex-sql:pex-sql-dialects-integration-tests")
+
 include("pex-nosql:pex-nosql-core")
 include("pex-nosql:pex-nosql-dialects")
+
+include("pex-nosql:pex-nosql-dialect-mongodb")
+include("pex-nosql:pex-nosql-dialect-cassandra")
+include("pex-nosql:pex-nosql-dialects-integration-tests")
 
 // Demo module
 include("pex-demos")

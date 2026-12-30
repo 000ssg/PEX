@@ -44,10 +44,19 @@ pex/                           # Root project (Maven + Gradle dual build)
 │   ├── pex-sql-core/          # SQL parser, in-memory DBMS, DML/DDL/query executors
 │   ├── pex-sql-olap/          # Window functions, CTEs, CUBE/ROLLUP, MERGE, PIVOT
 │   ├── pex-sql-streaming/     # Streaming SQL with tumbling/hopping/sliding/session windows
-│   └── pex-sql-dialects/      # Oracle, MSSQL, MySQL, PostgreSQL + special engines
+│   ├── pex-sql-dialects/      # Pluggable layer: SqlDialect SPI, registry, router, ANSI default
+│   ├── pex-sql-dialect-oracle/   # Oracle dialect module
+│   ├── pex-sql-dialect-mssql/    # MSSQL/T-SQL dialect module
+│   ├── pex-sql-dialect-mysql/    # MySQL dialect module
+│   ├── pex-sql-dialect-postgresql/ # PostgreSQL dialect module
+│   ├── pex-sql-engines/       # Columnar, time-series, full-text, spatial engines
+│   ├── pex-sql-dialects-integration-tests/ # Cross-dialect compliance (test-only)
 ├── pex-nosql/                 # NoSQL parent module (no source, aggregates sub-modules)
 │   ├── pex-nosql-core/        # Document store, query/update/aggregation evaluators
-│   └── pex-nosql-dialects/    # MongoDB fluent API + CQL/Cassandra string dialect
+│   ├── pex-nosql-dialects/    # Pluggable layer: provider SPI, registry, router, CORE default
+│   ├── pex-nosql-dialect-mongodb/    # MongoDB fluent dialect module
+│   ├── pex-nosql-dialect-cassandra/  # CQL/Cassandra dialect module
+│   └── pex-nosql-dialects-integration-tests/ # Cross-dialect compliance (test-only)
 ├── pex-tools/                 # Visualizer, BNF↔ANTLR converter, HTML doc generator
 ├── pex-integration-tests/                   # Cross-module integration tests (no main code)
 ├── pex-demos/                 # Runnable usage demonstrations (not published)
@@ -56,7 +65,7 @@ pex/                           # Root project (Maven + Gradle dual build)
 └── costs/                     # Build cost and effort report
 ```
 
-**Total**: ~350 Java source files, ~69 700 lines of code.
+**Total**: ~450 Java source files (main + test), ~71 200 lines of code.
 
 ---
 
@@ -83,7 +92,10 @@ Split into four sub-modules to allow consumers to take only what they need:
 - **pex-sql-core** — the always-required SQL parser and DBMS engine. All other SQL sub-modules depend on it.
 - **pex-sql-olap** — OLAP extensions (window functions, CTEs, CUBE/ROLLUP, MERGE, PIVOT) that are not universally needed.
 - **pex-sql-streaming** — streaming SQL (CREATE STREAM, windows, watermarks) — separate runtime model from batch SQL.
-- **pex-sql-dialects** — vendor-specific SQL (Oracle, MSSQL, MySQL, PostgreSQL) and special engines (columnar, time-series, full-text, spatial). Consumers that only need ANSI SQL need not include this module.
+- **pex-sql-dialects** — the pluggable dialect layer: `SqlDialect` SPI, `SqlDialectRegistry` (ServiceLoader discovery), the `DialectDatabase` router, and the default ANSI dialect. It is enough for ANSI SQL; each vendor dialect and engine set is an additional deployable module.
+- **pex-sql-dialect-{oracle,mssql,mysql,postgresql}** — one deployable module per vendor dialect, registering a `SqlDialect` through the SPI.
+- **pex-sql-engines** — the special engines (columnar, time-series, full-text, spatial) as engine-like `SqlDialect` implementations.
+- **pex-sql-dialects-integration-tests** — cross-dialect compliance suite (test-only, non-published).
 
 The alternative — a single `pex-sql` module — would have bundled all dialects and OLAP features unconditionally, significantly increasing compile-time classpath and jar size for consumers that only need basic SQL.
 
@@ -94,7 +106,9 @@ Developer tooling: railroad diagram renderer, SVG/PNG exporter, BNF↔ANTLR4 con
 ### pex-nosql (multi-sub-module)
 
 - **pex-nosql-core** — the dialect-free NoSQL engine: in-memory document store plus pure evaluators for query (15 operators), update (7 operators) and aggregation (10 pipeline stages).
-- **pex-nosql-dialects** — the dialect front-ends: the MongoDB fluent API and the CQL (Cassandra) string dialect. Every builder method maps 1:1 onto a documented core operator, so a new dialect adds a mapping, never engine logic.
+- **pex-nosql-dialects** — the pluggable dialect layer: `NoSqlDialectProvider` SPI, `NoSqlDialectRegistry` (ServiceLoader discovery), the `NoSqlDialectDatabase` router, and the default CORE document dialect.
+- **pex-nosql-dialect-mongodb** — the MongoDB fluent API (MongoQuery/MongoUpdate/MongoPipeline); **pex-nosql-dialect-cassandra** — the CQL string dialect. Every builder method maps 1:1 onto a documented core operator, so a new dialect adds a mapping (in its own module), never engine logic.
+- **pex-nosql-dialects-integration-tests** — cross-dialect compliance suite (test-only, non-published).
 
 The core/dialects split mirrors pex-sql: the engine stays dialect-free and consumer-facing front-ends stay swappable.
 
@@ -124,9 +138,9 @@ All public API methods return `Result<T>`. Exceptions are only thrown when `Exec
 
 ### 3. SPI Plugin Architecture
 
-Three production modules register `PexPlugin` implementations via `META-INF/services/ssg.pex.spi.PexPlugin`:
+Nine production modules register `PexPlugin` implementations via `META-INF/services/ssg.pex.spi.PexPlugin`:
 - `ArithmeticsPlugin` (load order 100)
-- `SqlPlugin` (200), `OlapPlugin` (210), `StreamingPlugin` (220), `DialectsPlugin` (230)
+- `SqlPlugin` (200), `OlapPlugin` (210), `StreamingPlugin` (220), `DialectsPlugin` (230), `NoSqlPlugin` (210), `NoSqlDialectsPlugin` (240)
 - `ConverterPlugin` (500)
 
 `ExecutionEngine.builder().loadPlugins().build()` auto-discovers all plugins from the classpath, making integration zero-configuration. **Trade-off**: `PluginRegistry` is a singleton with a mutable `plugins` field. In a classpath-isolated environment (OSGi, module layers) this can behave unexpectedly.
@@ -163,7 +177,7 @@ Cross-joins in `QueryExecutor.resolveFrom()` are implemented as a lazy `Stream<R
 
 ### Grammar EBNF Files as First-Class Artifacts
 
-22 `.ebnf` files across all modules serve both documentation and runtime purposes — they can be loaded and validated via `GrammarLoader`. HTML railroad diagrams (462 rules) are generated from them. Keeping them in `src/main/resources/grammar/` means they are included in the module jar.
+26 `.ebnf` files across all modules serve both documentation and runtime purposes — they can be loaded and validated via `GrammarLoader`. HTML railroad diagrams (462 rules) are generated from them. Keeping them in `src/main/resources/grammar/` means they are included in the module jar.
 
 ### Dialect-Specific SQL Parsing via Pattern Matching
 

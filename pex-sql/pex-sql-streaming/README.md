@@ -4,6 +4,12 @@ Streaming SQL engine for PEX. Provides a SQL-like interface for creating streams
 ingesting events, windowed aggregation, continuous queries, watermarks, emit
 strategies, and stream-to-stream / stream-to-table joins.
 
+
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 175](https://img.shields.io/badge/tests-175-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 ## Dependencies
 
 - `pex-sql-core`

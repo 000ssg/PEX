@@ -34,3 +34,7 @@ history only (run IDs, dates, iteration records).
 ### References
 - root `doc/REQUIREMENTS.md` — global entry for the same commit
 - `doc/plans/unify_0_2_0-WIP.md` — D-6
+
+## Commit: unify_0_2_0 — Phase 4B (pluggable dialect split) (2026-12-31)
+
+- pex-sql-dialect-{oracle,mssql,mysql,postgresql} + pex-sql-engines + pex-nosql-dialect-{mongodb,cassandra} dependencies added (Phase 4B dialect split).

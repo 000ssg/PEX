@@ -2,80 +2,56 @@ package ssg.pex.sql.dialects;
 
 import ssg.pex.result.Result;
 import ssg.pex.sql.dbms.InMemoryDatabase;
-import ssg.pex.sql.dialects.engines.*;
-import ssg.pex.sql.dialects.mssql.MssqlExecutor;
-import ssg.pex.sql.dialects.mssql.MssqlFunctions;
-import ssg.pex.sql.dialects.mssql.MssqlParser;
-import ssg.pex.sql.dialects.mysql.MysqlExecutor;
-import ssg.pex.sql.dialects.mysql.MysqlFunctions;
-import ssg.pex.sql.dialects.mysql.MysqlParser;
-import ssg.pex.sql.dialects.oracle.OracleExecutor;
-import ssg.pex.sql.dialects.oracle.OracleFunctions;
-import ssg.pex.sql.dialects.oracle.OracleParser;
-import ssg.pex.sql.dialects.postgresql.PostgresqlExecutor;
-import ssg.pex.sql.dialects.postgresql.PostgresqlFunctions;
-import ssg.pex.sql.dialects.postgresql.PostgresqlParser;
 
 /**
  * Wraps InMemoryDatabase with dialect-specific features.
- * Routes SQL parsing and execution through dialect-specific parsers and executors.
+ *
+ * <p>Pluggable router: the dialect implementation is resolved at runtime
+ * from {@link SqlDialectRegistry} (ServiceLoader discovery — one entry per
+ * dialect jar on the classpath). This class holds no compile-time
+ * dependency on any specific dialect or engine.
+ *
+ * <p>The default {@link DialectType#ANSI} dialect is always available
+ * ({@link AnsiSqlDialect} ships in this module).
+ *
+ * <p>Construction is fail-fast: the dialect implementation is resolved
+ * immediately (throwing {@link IllegalStateException} when the matching
+ * module is not on the classpath) and its functions are registered on this
+ * instance's {@link #functionRegistry()} before the first statement.
  */
 public class DialectDatabase implements AutoCloseable {
 
+    /**
+     * Identity of a pluggable dialect / special engine.
+     */
     public enum DialectType {
-        ORACLE, MSSQL, MYSQL, POSTGRESQL, COLUMNAR, TIMESERIES, FULLTEXT, SPATIAL
+        /** Default ANSI SQL — always available (pex-sql-core engine). */
+        ANSI,
+        ORACLE,
+        MSSQL,
+        MYSQL,
+        POSTGRESQL,
+        COLUMNAR,
+        TIMESERIES,
+        FULLTEXT,
+        SPATIAL
     }
 
     private final InMemoryDatabase db;
     private final DialectType dialect;
     private final DialectFunctionRegistry functionRegistry;
+    private final SqlDialect impl;
 
-    // Dialect-specific components
-    private final OracleParser oracleParser;
-    private final OracleExecutor oracleExecutor;
-    private final MssqlParser mssqlParser;
-    private final MssqlExecutor mssqlExecutor;
-    private final MysqlParser mysqlParser;
-    private final MysqlExecutor mysqlExecutor;
-    private final PostgresqlParser postgresqlParser;
-    private final PostgresqlExecutor postgresqlExecutor;
-
-    // Special engines
-    private final ColumnarEngine columnarEngine;
-    private final TimeSeriesEngine timeSeriesEngine;
-    private final FullTextEngine fullTextEngine;
-    private final SpatialEngine spatialEngine;
-
+    /**
+     * @throws IllegalStateException if no dialect of the configured type is
+     *         on the classpath (see {@link SqlDialectRegistry#dialect})
+     */
     public DialectDatabase(InMemoryDatabase db, DialectType dialect) {
         this.db = db;
         this.dialect = dialect;
         this.functionRegistry = new DialectFunctionRegistry();
-
-        this.oracleParser = new OracleParser();
-        this.oracleExecutor = new OracleExecutor(db);
-        this.mssqlParser = new MssqlParser();
-        this.mssqlExecutor = new MssqlExecutor(db);
-        this.mysqlParser = new MysqlParser();
-        this.mysqlExecutor = new MysqlExecutor(db);
-        this.postgresqlParser = new PostgresqlParser();
-        this.postgresqlExecutor = new PostgresqlExecutor(db);
-
-        this.columnarEngine = new ColumnarEngine();
-        this.timeSeriesEngine = new TimeSeriesEngine();
-        this.fullTextEngine = new FullTextEngine();
-        this.spatialEngine = new SpatialEngine();
-
-        registerDialectFunctions();
-    }
-
-    private void registerDialectFunctions() {
-        switch (dialect) {
-            case ORACLE -> OracleFunctions.register(functionRegistry);
-            case MSSQL -> MssqlFunctions.register(functionRegistry);
-            case MYSQL -> MysqlFunctions.register(functionRegistry);
-            case POSTGRESQL -> PostgresqlFunctions.register(functionRegistry);
-            default -> {}
-        }
+        this.impl = SqlDialectRegistry.instance().dialect(dialect);
+        this.impl.registerFunctions(this.functionRegistry);
     }
 
     /**
@@ -83,16 +59,7 @@ public class DialectDatabase implements AutoCloseable {
      */
     public Result<Object> execute(String sql) {
         try {
-            return switch (dialect) {
-                case ORACLE -> oracleExecutor.execute(sql, functionRegistry);
-                case MSSQL -> mssqlExecutor.execute(sql, functionRegistry);
-                case MYSQL -> mysqlExecutor.execute(sql, functionRegistry);
-                case POSTGRESQL -> postgresqlExecutor.execute(sql, functionRegistry);
-                case COLUMNAR -> columnarEngine.execute(sql, db);
-                case TIMESERIES -> timeSeriesEngine.execute(sql, db);
-                case FULLTEXT -> fullTextEngine.execute(sql, db);
-                case SPATIAL -> spatialEngine.execute(sql, db);
-            };
+            return impl.execute(sql, db, functionRegistry);
         } catch (Exception e) {
             return Result.failure("DIALECT_ERROR", e.getMessage(), e);
         }
@@ -110,20 +77,14 @@ public class DialectDatabase implements AutoCloseable {
         return functionRegistry;
     }
 
-    public ColumnarEngine columnarEngine() {
-        return columnarEngine;
-    }
-
-    public TimeSeriesEngine timeSeriesEngine() {
-        return timeSeriesEngine;
-    }
-
-    public FullTextEngine fullTextEngine() {
-        return fullTextEngine;
-    }
-
-    public SpatialEngine spatialEngine() {
-        return spatialEngine;
+    /**
+     * The engine instance for engine-like dialects (COLUMNAR, TIMESERIES,
+     * FULLTEXT, SPATIAL) bound to this database; {@code null} for
+     * parser-based dialects. Callers cast to the concrete engine class of
+     * the matching module.
+     */
+    public Object engine() {
+        return impl.engine(db);
     }
 
     @Override

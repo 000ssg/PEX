@@ -7,6 +7,12 @@ public APIs only; `DemoRunner` executes them.
 
 For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
+
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 0](https://img.shields.io/badge/tests-0-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 ## Running
 
 ```bash

@@ -5,6 +5,12 @@ that produces a sealed `SqlNode` AST, and a full in-memory DBMS with schema
 management, DML/DDL execution, joins, aggregations, transactions, triggers, and
 stored procedures.
 
+
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 509](https://img.shields.io/badge/tests-509-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 ## Dependencies
 
 - `pex-base`

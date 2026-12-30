@@ -1154,3 +1154,71 @@ structure unified to the lego-flow master discipline:
 - pex-base, pex-arithmetics, pex-converter, pex-sql-core, pex-sql-olap,
   pex-sql-streaming, pex-sql-dialects, pex-nosql-core, pex-nosql-dialects,
   pex-tools — doc link/title sweep only (CODE_OVERVIEW → ARCHITECTURE).
+
+
+---
+
+## Commit: unify_0_2_0 — Phase 4 (testing, badges) + Phase 4B (pluggable dialect split) (2026-12-31)
+
+### Phase 4 — Testing
+- Fresh full-suite run confirmed in BOTH reactors: 3114 tests / 0 failures
+  (identical counts); root README badge (was the stale 3015) and all module
+  badges set from that run. The Phase 4B split below superseded the module
+  set — the final badge state is 3130 (root) with per-module badges for the
+  9 new modules.
+- Latch/`Thread.sleep` audit: 5 sleep sites, all the TTL-expiry pattern, all
+  converted to the explicit clock seam in `InMemoryCollection`
+  (`setTtlClockForTesting` / `resetTtlClockForTesting`), pinning BOTH arms of
+  the branch (1 ms before / 1 ms past the deadline). No sleeps remain in the
+  suite.
+- Per-module coverage policy entries appended to each module's
+  `doc/REQUIREMENTS.md` (15 modules; the 4 SQL dialect modules carry the
+  entry in their initial history entry). Ledger:
+  `doc/plans/coverage/WIP_COVERAGE.md`.
+
+### Phase 4B — Dialect split, pluggability, specs, compliance (D-10..D-13)
+- **SQL split**: `pex-sql-dialects` is now the pluggable layer only —
+  `SqlDialect` SPI, `SqlDialectRegistry` (ServiceLoader discovery), the
+  fail-fast `DialectDatabase` router, and the new DEFAULT `AnsiSqlDialect`
+  (9-value `DialectType`; typed engine accessors replaced by the generic
+  `engine()`). New deployable modules: `pex-sql-dialect-{oracle,mssql,mysql,
+  postgresql}` (dialect package + EBNF + `*Dialect` SPI adapter + services
+  file + unit suites; packages unchanged — split jars, source-compatible)
+  and `pex-sql-engines` (4 engines as engine-like `SqlDialect` impls).
+  Cross-dialect `SqlFeatureComplianceTest` + `RealWorldDialectTest` → new
+  test-only, non-published `pex-sql-dialects-integration-tests` (162 tests).
+  New SPI contract tests in the shared module (8).
+- **NoSQL mirror**: `pex-nosql-dialects` is now the pluggable layer —
+  `NoSqlDialectProvider` SPI, `NoSqlDialectRegistry`, the fail-fast
+  `NoSqlDialectDatabase` router (`asMongoDb()`/`asCassandra()` replaced by
+  the generic `backend()`), and the new DEFAULT `DefaultNoSqlDialectProvider`
+  (NoSqlDialect.CORE, 3 values). New modules: `pex-nosql-dialect-mongodb`
+  (+ MongoDbFeatureTest, NoSqlBenchmarkTest), `pex-nosql-dialect-cassandra`
+  (+ CassandraFeatureTest), test-only non-published
+  `pex-nosql-dialects-integration-tests` (NoSqlFeatureComplianceTest, 109).
+  New SPI contract tests in the shared module (8).
+- **Reactors**: both reactors carry the 9 new modules (root pom
+  modules + dependencyManagement, parent poms, settings.gradle.kts);
+  pex-demos + pex-integration-tests gained the vendor-dialect deps; the
+  non-published set gained both dialects-integration-tests modules.
+- **Docs**: per new module — README (badge), AGENTS.md, CLAUDE.md symlink,
+  doc/{ARCHITECTURE,COMPLIANCE,REQUIREMENTS} + doc/specs/ (authoritative spec
+  references, standards referenced not vendored; D-12). Compliance extended
+  per D-13 (standard → grammar → implementation → limitations per dialect);
+  cross-dialect matrices moved to the two dialects-integration-tests modules;
+  root `doc/COMPLIANCE.md` + `doc/NOSQL_COMPLIANCE.md` became indexes.
+- **Coverage re-baseline** (split): 17 in-scope modules, aggregate 79.96 %.
+  Floors re-keyed in root `build.gradle.kts` `coverageFloors`:
+  pex-sql-dialects 75 → 80 default, pex-nosql-dialects 70 → 80 default, new
+  split-baseline floors pex-sql-dialect-{oracle,mssql} 65,
+  pex-nosql-dialect-mongodb 60. Gate: PASS (aggregate 80.0 % ≥ 75 %).
+  History: `doc/plans/coverage/WIP_COVERAGE.md`.
+- **Verification**: `mvn clean test` and `./gradlew clean test --rerun-tasks`
+  — 3130 tests / 0 failures in BOTH reactors (identical counts);
+  `./gradlew jacocoCoverageGate -PenableCoverage=true` — PASS.
+
+### REFERENCES
+- pex-sql: pex-sql-dialects (SPI + ANSI default + router), pex-sql-dialect-{oracle,mssql,mysql,postgresql}, pex-sql-engines, pex-sql-dialects-integration-tests — see each module's `doc/REQUIREMENTS.md` initial entry.
+- pex-nosql: pex-nosql-dialects (SPI + CORE default + router), pex-nosql-dialect-mongodb, pex-nosql-dialect-cassandra, pex-nosql-dialects-integration-tests — see each module's `doc/REQUIREMENTS.md` initial entry.
+- pex-nosql-core: TTL clock seam + pin tests (Phase 4).
+- pex-integration-tests, pex-demos: vendor-dialect dependencies added (split).

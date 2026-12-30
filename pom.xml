@@ -64,6 +64,37 @@
             </dependency>
             <dependency>
                 <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-oracle</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-mssql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-mysql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-postgresql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-engines</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialects-integration-tests</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>ssg</groupId>
                 <artifactId>pex-converter</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -80,6 +111,21 @@
             <dependency>
                 <groupId>ssg</groupId>
                 <artifactId>pex-nosql-dialects</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-nosql-dialect-mongodb</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-nosql-dialect-cassandra</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-nosql-dialects-integration-tests</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

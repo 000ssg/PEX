@@ -1,22 +1,27 @@
 package ssg.pex.nosql.dialects;
 
-import ssg.pex.nosql.*;
-import ssg.pex.nosql.dialects.cassandra.CassandraDatabase;
-import ssg.pex.nosql.dialects.cassandra.CassandraResultSet;
-import ssg.pex.nosql.dialects.mongodb.MongoDbDatabase;
-
-import java.util.List;
+import ssg.pex.nosql.NoSqlDatabase;
+import ssg.pex.nosql.NoSqlException;
 
 /**
  * Unified NoSQL dialect wrapper, analogous to {@code DialectDatabase} in pex-sql.
  *
- * <p>Dispatches commands to either a MongoDB or Cassandra backend depending on
- * the configured dialect.
+ * <p>Pluggable router: the dialect backend is resolved at construction time
+ * from {@link NoSqlDialectRegistry} (ServiceLoader discovery — one entry per
+ * dialect jar on the classpath) and created by the matching
+ * {@link NoSqlDialectProvider}. This class holds no compile-time dependency
+ * on any concrete dialect backend.
+ *
+ * <p>Construction is fail-fast: an {@link IllegalStateException} is thrown
+ * when the module for the requested dialect is not on the classpath.
+ *
+ * <p>The default {@link NoSqlDialect#CORE} dialect is always available
+ * ({@link DefaultNoSqlDialectProvider} ships in this module).
  *
  * <p>Usage:
  * <pre>{@code
  * try (var db = new NoSqlDialectDatabase(NoSqlDialect.MONGODB)) {
- *     var mongo = db.asMongoDb();
+ *     var mongo = (MongoDbDatabase) db.backend();
  *     mongo.getMongoCollection("users").insertOne(Document.of("name", "Alice"));
  * }
  * }</pre>
@@ -24,68 +29,52 @@ import java.util.List;
 public class NoSqlDialectDatabase implements AutoCloseable {
 
     private final NoSqlDialect dialect;
-    private final MongoDbDatabase mongoDb;
-    private final CassandraDatabase cassandraDb;
+    private final NoSqlDialectProvider provider;
+    private final Object backend;
 
+    /**
+     * @throws IllegalStateException if no provider of the requested dialect
+     *         is on the classpath (see {@link NoSqlDialectRegistry#provider})
+     */
     public NoSqlDialectDatabase(NoSqlDialect dialect) {
         this.dialect = dialect;
-        if (dialect == NoSqlDialect.MONGODB) {
-            this.mongoDb = new MongoDbDatabase();
-            this.cassandraDb = null;
-        } else {
-            this.mongoDb = null;
-            this.cassandraDb = new CassandraDatabase();
+        this.provider = NoSqlDialectRegistry.instance().provider(dialect);
+        this.backend = provider.createBackend();
+    }
+
+    /**
+     * Executes a command against the dialect backend.
+     * For Cassandra: pass a CQL string.
+     * For MongoDB / core: use the backend's own API
+     * ({@code ((MongoDbDatabase) backend()).getMongoCollection(...)}) —
+     * the wrapper does not interpret document commands.
+     *
+     * @param command a CQL string (Cassandra) or a dialect command
+     * @return result object of the backend (e.g. {@code CassandraResultSet},
+     *         {@code WriteResult} / {@code FindResult})
+     */
+    public Object execute(Object command) {
+        try {
+            return provider.execute(command, backend);
+        } catch (NoSqlException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new NoSqlException("NOSQL_EXEC_ERROR", e.getMessage(), e);
         }
     }
 
     /**
-     * Executes a command string or document-style command depending on dialect.
-     * For MongoDB: pass a JSON-like map (Document) with collection name as context.
-     * For Cassandra: pass a CQL string.
-     *
-     * @param command a CQL string (Cassandra) or a {@link Document} command (MongoDB)
-     * @return result object — {@link CassandraResultSet} or {@link WriteResult}/{@link FindResult}
+     * The dialect backend object (e.g. {@code MongoDbDatabase},
+     * {@code CassandraDatabase}, {@code InMemoryNoSqlDatabase}). Callers cast
+     * to the concrete backend class of the matching module.
      */
-    public Object execute(Object command) {
-        return switch (dialect) {
-            case MONGODB -> {
-                if (command instanceof String cql) {
-                    throw new NoSqlException("NOSQL_EXEC_ERROR",
-                            "MongoDB dialect does not accept raw strings; use Document commands");
-                }
-                throw new NoSqlException("NOSQL_EXEC_ERROR", "Unknown command type for MongoDB: " + command);
-            }
-            case CASSANDRA -> {
-                if (command instanceof String cql) {
-                    yield cassandraDb.executor().execute(cql);
-                }
-                throw new NoSqlException("NOSQL_EXEC_ERROR", "Cassandra execute() requires a CQL string");
-            }
-        };
+    public Object backend() {
+        return backend;
     }
 
-    /** Returns the MongoDB API — throws if dialect is not MONGODB. */
-    public MongoDbDatabase asMongoDb() {
-        if (mongoDb == null) {
-            throw new NoSqlException("NOSQL_DIALECT_ERROR", "Current dialect is not MONGODB");
-        }
-        return mongoDb;
-    }
-
-    /** Returns the Cassandra API — throws if dialect is not CASSANDRA. */
-    public CassandraDatabase asCassandra() {
-        if (cassandraDb == null) {
-            throw new NoSqlException("NOSQL_DIALECT_ERROR", "Current dialect is not CASSANDRA");
-        }
-        return cassandraDb;
-    }
-
-    /** Returns the underlying NoSqlDatabase (works for both dialects). */
+    /** Returns the underlying NoSqlDatabase (works for all dialects). */
     public NoSqlDatabase getDatabase() {
-        return switch (dialect) {
-            case MONGODB -> mongoDb;
-            case CASSANDRA -> cassandraDb.underlying();
-        };
+        return provider.database(backend);
     }
 
     public NoSqlDialect dialect() {
@@ -94,7 +83,6 @@ public class NoSqlDialectDatabase implements AutoCloseable {
 
     @Override
     public void close() {
-        if (mongoDb != null) mongoDb.close();
-        if (cassandraDb != null) cassandraDb.close();
+        provider.close(backend);
     }
 }

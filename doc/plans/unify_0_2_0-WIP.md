@@ -19,6 +19,10 @@ Status legend: ⬜ open · 🟦 in progress · ✅ done · ⛔ blocked
 | D-7 | 2026-12-30 | Aggregate floor ratcheted at 75 % (baseline 79.97 % after the Pex.java move) instead of the 80 % target; raise to 0.80 in Phase 6 once module floors ratchet up. Per-module floors ratcheted at next lower 5 % step per D-2. | baseline measurement 2026-12-30 |
 | D-8 | 2026-12-30 | `pex-integration-tests` (was `pex-all`) excluded from the publish lifecycle in both reactors (empty jar, no main-code dependents; release workflow deploys via Gradle publish only). The module itself is KEPT — it is the home of the 118 cross-module contract tests, which have no other natural placement (pex-demos = runnable demos, no tests; splitting across capability modules loses the cross-module framing). Mirrors lego-flow interoptests (test harness, not a library artifact). pex-demos' redundant dependency on it removed from both reactors. | owner directive 2026-12-30 + dependent survey |
 | D-9 | 2026-12-30 | Module renamed `pex-all` → `pex-integration-tests` — "all" described nothing; the descriptive name matches the module's actual role (cross-module integration suite). Renamed in both reactors + all current-state docs; append-only REQUIREMENTS history keeps the old name in past entries. | owner directive 2026-12-30 |
+| D-10 | 2026-12-30 | Dialect monoliths split into per-dialect sub-modules (deployment + per-module spec docs + per-dialect tests): SQL — `pex-sql-dialects` (shared SPI/registry/router + DEFAULT ANSI dialect) + new `pex-sql-dialect-{oracle,mssql,mysql,postgresql}` + `pex-sql-engines` (columnar/time-series/full-text/spatial) + test-only non-published `pex-sql-dialects-integration-tests` (cross-dialect). NoSQL — `pex-nosql-dialects` (shared + DEFAULT in-memory dialect) + new `pex-nosql-dialect-{mongodb,cassandra}` + `pex-nosql-dialects-integration-tests`. Java packages unchanged (split jars, same packages — consumers stay source-compatible). | owner directive 2026-12-30 |
+| D-11 | 2026-12-30 | Dialects are PLUGGABLE: `SqlDialect` / `NoSqlDialectProvider` SPIs discovered via `ServiceLoader`; the routers (`DialectDatabase`, `NoSqlDialectDatabase`) resolve dialects at runtime from the registries and hold NO compile-time imports of dialect classes. A dialect is available iff its jar is on the classpath; discovery is triggered through the plugin SPI (`DialectsPlugin`/`NoSqlDialectsPlugin`). A default dialect is implemented INSIDE the shared module (`AnsiSqlDialect` delegating to the pex-sql-core standard engine; in-memory NoSQL default) so the module always provides ≥1 working dialect. Typed engine/backend accessors on the routers become generic (`engine()`/`backend()`) — only in-module tests used them. | owner directive 2026-12-30 |
+| D-12 | 2026-12-30 | Each dialect module carries `doc/specs/` with the ORIGINAL spec references (SQL:2016/2023, Oracle/MS/MySQL/PostgreSQL vendor references, MongoDB query/update/aggregation docs, CQL reference — authoritative name + version + official URL) plus the project's EBNF grammar file as the dialect's formal grammar artifact and the covered-subset statement. External standards are referenced, not vendored. | owner directive 2026-12-30 |
+| D-13 | 2026-12-30 | Compliance docs EXTENDED: per-dialect `doc/COMPLIANCE.md` = spec feature → grammar coverage (ebnf rule) → implementation (class) → test ref → known limitations (grammars are PARTIAL implementations; the compliance matrix says so explicitly). Root `doc/COMPLIANCE.md` becomes the index/summary linking per-module matrices. | owner directive 2026-12-30 |
 
 ## Baseline (measured)
 
@@ -58,7 +62,7 @@ Status legend: ⬜ open · 🟦 in progress · ✅ done · ⛔ blocked
 - [x] pex-integration-tests pom explicit `<version>` removed (version-less rule)
 - [x] CODE_OVERVIEW → ARCHITECTURE link/title sweep in 10 docs + 7 READMEs (Phase 1 leftover)
 - [x] pex-demos README created (was missing); pex-nosql parent doc/ARCHITECTURE.md created (was missing)
-- [ ] pin tests for timing-flipping branches (none identified — no coverage swings across measurement runs; revisit if CI shows variance)
+- [x] pin tests for timing-flipping branches — TTL expiry branch: package-private clock seam in `InMemoryCollection` (`setTtlClockForTesting`/`resetTtlClockForTesting`), all 5 sleep-based TTL tests (6 methods incl. the sleep-free 5s-TTL test) rewritten to pin BOTH arms (1ms before / 1ms past the deadline); implemented with Phase 4 testing work
 - [x] commit + REQUIREMENTS entry (root + pex-integration-tests + pex-demos; D-6..D-9)
 
 Baseline table (measured 2026-12-30, fresh instrumented run, JDK 25, JaCoCo 0.8.14):
@@ -80,11 +84,23 @@ Baseline table (measured 2026-12-30, fresh instrumented run, JDK 25, JaCoCo 0.8.
 | **aggregate (10 in-scope modules)** | **79.97** | **75 (D-7, ratchet to 80)** |
 
 ### Phase 4 — Testing
-- [ ] fresh full suite: Maven + Gradle
-- [ ] latch-based audit (sleep-for-verification → latches)
-- [ ] badge = fresh count (single home)
-- [ ] per-module test-coverage policy in doc/REQUIREMENTS.md
-- [ ] commit + REQUIREMENTS entry
+- [x] fresh full suite — Gradle: 3114 tests, 0 failures/errors/skipped (clean test --rerun-tasks); Maven: `mvn clean test` (this run)
+- [x] latch-based audit: `Thread.sleep` in tests = 5 sites, all the TTL-expiry pattern (2 modules); no sleep-for-async-verification found; all 5 converted to the clock seam (both arms pinned) — the only timing branch in the suite
+- [x] badge = fresh count (single home): 3114 from the Gradle run; Maven total matched (3114) — root README badge set; module badges set (superseded by the Phase 4B counts below)
+- [x] per-module test-coverage policy in doc/REQUIREMENTS.md (15 modules appended; the 4 SQL dialect modules carry it in their initial entry)
+- [x] commit + REQUIREMENTS entry
+
+### Phase 4B — Dialect split, pluggability, specs, compliance (owner-directed, 2026-12-30)
+- [x] SQL: shared `pex-sql-dialects` = `SqlDialect` SPI + `SqlDialectRegistry` (ServiceLoader) + pluggable `DialectDatabase` (fail-fast at construction) + DEFAULT `AnsiSqlDialect` (D-10/D-11)
+- [x] SQL: `pex-sql-dialect-{oracle,mssql,mysql,postgresql}` modules (packages + EBNF + `*Dialect` impl + services file + tests moved)
+- [x] SQL: `pex-sql-engines` module (4 engines as `SqlDialect` impls + services file + tests)
+- [x] SQL: `pex-sql-dialects-integration-tests` (test-only, non-published): SqlFeatureComplianceTest + RealWorldDialectTest (162 tests); pluggability contract tests live in pex-sql-dialects (SqlDialectRegistryTest + DialectDatabaseTest)
+- [x] NoSQL: mirror — `NoSqlDialectProvider` SPI + registry + pluggable `NoSqlDialectDatabase` (fail-fast) + DEFAULT `DefaultNoSqlDialectProvider` (CORE); `pex-nosql-dialect-{mongodb,cassandra}`; `pex-nosql-dialects-integration-tests` (NoSqlFeatureComplianceTest, 109 tests — cross-dialect, kept whole); MongoDbFeatureTest → mongodb module, CassandraFeatureTest → cassandra module, NoSqlBenchmarkTest → mongodb module
+- [x] reactors: root pom `<modules>` + dependencyManagement, parent poms, settings.gradle.kts, pex-demos + pex-integration-tests deps, non-published set
+- [x] per new module: README (badge) + AGENTS.md + CLAUDE.md + doc/{ARCHITECTURE,REQUIREMENTS,COMPLIANCE} + doc/specs/ (D-12) — all 9 modules
+- [x] compliance extended: spec ↔ grammar ↔ implementation ↔ limitations per dialect (D-13); cross-dialect matrices moved to the dialects-integration-tests modules; root doc/COMPLIANCE.md + doc/NOSQL_COMPLIANCE.md → indexes
+- [x] coverage: re-measured with the new module set (17 in-scope, aggregate 79.96 %); floors re-keyed: pex-sql-dialects 75 → 80 default, pex-nosql-dialects 70 → 80 default, new split-baseline floors: oracle 65, mssql 65, mongodb 60; gate PASS
+- [x] verification: BOTH reactors clean test — 3130 tests / 0 failures, identical counts (Maven `mvn clean test` + Gradle `clean test --rerun-tasks`); gate PASS
 
 ### Phase 5 — CI
 - [ ] ci.yml re-shape (label policy, real coverage-gate job)

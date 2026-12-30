@@ -42,11 +42,40 @@
         </dependency>
         <dependency>
             <groupId>ssg</groupId>
+            <artifactId>pex-sql-dialect-oracle</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-sql-dialect-mssql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-sql-dialect-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-sql-dialect-postgresql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-sql-engines</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>ssg</groupId>
             <artifactId>pex-nosql-core</artifactId>
         </dependency>
         <dependency>
             <groupId>ssg</groupId>
             <artifactId>pex-nosql-dialects</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-nosql-dialect-mongodb</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>ssg</groupId>
+            <artifactId>pex-nosql-dialect-cassandra</artifactId>
         </dependency>
         <dependency>
             <groupId>ssg</groupId>

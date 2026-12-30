@@ -34,9 +34,16 @@ dependencies {
     api(project(":pex-sql:pex-sql-core"))
     api(project(":pex-sql:pex-sql-olap"))
     api(project(":pex-sql:pex-sql-dialects"))
+    api(project(":pex-sql:pex-sql-dialect-oracle"))
+    api(project(":pex-sql:pex-sql-dialect-mssql"))
+    api(project(":pex-sql:pex-sql-dialect-mysql"))
+    api(project(":pex-sql:pex-sql-dialect-postgresql"))
+    api(project(":pex-sql:pex-sql-engines"))
     api(project(":pex-sql:pex-sql-streaming"))
     api(project(":pex-nosql:pex-nosql-core"))
     api(project(":pex-nosql:pex-nosql-dialects"))
+    api(project(":pex-nosql:pex-nosql-dialect-mongodb"))
+    api(project(":pex-nosql:pex-nosql-dialect-cassandra"))
     api(project(":pex-tools"))
 
     // Logging

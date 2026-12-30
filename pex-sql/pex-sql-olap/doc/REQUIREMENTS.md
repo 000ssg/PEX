@@ -17,3 +17,9 @@ history only (run IDs, dates, iteration records).
 ### References
 - root `doc/REQUIREMENTS.md` — global entry for the same commit
 - `doc/plans/unify_0_2_0-WIP.md` — effort decisions log
+
+## Coverage policy (unify_0_2_0 Phase 3/4)
+
+- Per-module LINE coverage floor: root `build.gradle.kts` `coverageFloors` — this module: **75 %** (ratcheted baseline — baseline 77.36 %).
+- Measured opt-in: `./gradlew test -PenableCoverage=true jacocoTestReport jacocoCoverageGate`.
+- Ledger: root `doc/plans/coverage/WIP_COVERAGE.md`.

@@ -1,35 +1,47 @@
 # pex-nosql-dialects — Architecture
 
-Part of the PEX multi-module project. See [project architecture](../../../doc/ARCHITECTURE.md) for project-wide context.
+> Part of the PEX multi-module project. See [project architecture](../../../doc/ARCHITECTURE.md) for project-wide context.
 
 ## Purpose
 
-`pex-nosql-dialects` provides the dialect front-ends for pex-nosql-core:
-the MongoDB fluent API and the CQL (Cassandra) string dialect.
+The shared, pluggable NoSQL dialect layer: SPI + discovery + routing + the
+default CORE document dialect. Each vendor dialect is its own deployable
+module implementing the SPI.
 
 ## Design
 
 ```mermaid
-flowchart TD
-    M[MongoQuery / MongoUpdate / MongoPipeline<br/>fluent builders] --> C[pex-nosql-core<br/>operator evaluators]
-    CQL[CqlParser<br/>CQL string dialect] --> C
-    C --> S[Document Store]
+flowchart LR
+    P[NoSqlDialectsPlugin<br/>PexPlugin, load order 240] -->|initialize| R[NoSqlDialectRegistry]
+    SL[META-INF/services<br/>one file per dialect jar] -->|ServiceLoader| R
+    D[NoSqlDialectDatabase<br/>NoSqlDialect] -->|resolve at construction| R
+    R -->|CORE| A[DefaultNoSqlDialectProvider<br/>this module]
+    R -->|MONGODB| M[pex-nosql-dialect-mongodb]
+    R -->|CASSANDRA| C[pex-nosql-dialect-cassandra]
+    A --> N[pex-nosql-core<br/>in-memory document store]
 ```
 
 ### Key decisions
 
-- **1:1 builder → operator mapping** — every fluent method emits exactly
-  one documented core operator structure; the builder never short-circuits
-  to engine internals. A mapping without a corresponding core operator is a
-  bug, not a feature.
-- **CQL as a string dialect** — `CqlParser` produces the same operator
-  structures the MongoDB builders do; parse errors carry the offending token
-  position in the `Result` failure.
-- **New dialect = new package** — the core engine stays dialect-free (see
-  [pex-nosql-core architecture](../pex-nosql-core/doc/ARCHITECTURE.md)).
+- **Pluggable provider SPI** — NoSQL dialects expose dialect-shaped API
+  surfaces (fluent document API, CQL session), not a uniform
+  `execute(String)` surface, so the provider owns backend creation
+  (`createBackend()`) and command dispatch; the router exposes the backend
+  untyped and callers cast to the concrete backend class.
+- **Fail-fast construction** — `NoSqlDialectDatabase` construction resolves
+  the provider and creates the backend; a missing module is a construction
+  error naming the module.
+- **Default dialect in the shared module** — `DefaultNoSqlDialectProvider`
+  (CORE) exposes the pex-nosql-core document store through its collection
+  API; at least one working dialect ships without any extra dependency.
+- **Split jars, same packages** — dialect modules keep the original
+  `ssg.pex.nosql.dialects.<vendor>` packages; consumers of the public API
+  compile unchanged, and deployment can ship a subset of dialects.
 
-## Testing
+### Dialect pattern (in the dialect modules)
 
-Builder → operator-structure equality tests, CQL parse round-trips, and
-end-to-end execution through the in-memory store. Cross-dialect feature
-matrix: root [doc/NOSQL_COMPLIANCE.md](../../../doc/NOSQL_COMPLIANCE.md).
+- **1:1 builder → operator mapping** (MongoDB) — every fluent method emits
+  exactly one documented core operator structure.
+- **CQL as a string dialect** (Cassandra) — `CqlParser` produces the same
+  operator structures the MongoDB builders emit; parse errors carry the
+  offending token position.

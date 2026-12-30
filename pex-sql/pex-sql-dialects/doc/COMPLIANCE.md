@@ -1,37 +1,36 @@
 # pex-sql-dialects — Spec Compliance
 
-Current-state matrix for the vendor dialect layer. The full cross-dialect
-feature matrix (CORE × POSTGRESQL × MYSQL × ORACLE × MSSQL) is a single home
-in the root [doc/COMPLIANCE.md](../../../doc/COMPLIANCE.md) — this page
-records the dialect standard each layer targets and the module-specific
-features.
+Four-layer compliance view: **standard** → **grammar** → **implementation** →
+**limitations**, per the documentation principles.
 
-**Test ref**: `SqlFeatureComplianceTest` (dialect columns) + per-dialect
-unit suites. The test count lives in the README `Tests` shield.
+## Standard targeted (this module)
 
-## Dialect → standard
+The default dialect (`AnsiSqlDialect`) targets ISO/IEC 9075 (SQL:2016),
+Part 2: Foundation — as implemented by the pex-sql-core standard engine.
+This module contributes no SQL syntax of its own; the compliance surface
+is the router/SPI (all dialects resolve and route identically) plus the
+ANSI default.
 
-| Dialect | Wrapper | Standard targeted | Module-specific surface |
-|---------|---------|-------------------|-------------------------|
-| PostgreSQL | `DialectDatabase(POSTGRESQL)` | PostgreSQL (current stable) | RETURNING, ON CONFLICT DO NOTHING/UPDATE, ILIKE, `::` cast |
-| MySQL | `DialectDatabase(MYSQL)` | MySQL 8 | ON DUPLICATE KEY UPDATE, REPLACE INTO, SHOW TABLES/DATABASES, DESCRIBE |
-| Oracle | `DialectDatabase(ORACLE)` | Oracle Database | NVL, ROWNUM, DUAL, sequences, GTT, MERGE (via pex-sql-olap) |
-| MSSQL | `DialectDatabase(MSSQL)` | SQL Server | TOP N, `#temp`, ISNULL, DECLARE/@variables, PRINT |
+## Grammar artifact
 
-## Special engines (this module)
+The grammar artifacts for the ANSI surface live in
+[pex-sql-core](../pex-sql-core/src/main/resources/grammar/) (ddl, dml,
+expressions, transactions). Dialect extensions have their own EBNF in each
+dialect module (`src/main/resources/grammar/`).
 
-| Engine | Status | Test ref |
-|--------|--------|----------|
-| Columnar | ✓ | engines test suite |
-| Time-series | ✓ | engines test suite |
-| Full-text | ✓ | engines test suite |
-| Spatial | ✓ | engines test suite |
+## Per-dialect compliance (index)
 
-## Known limitations (current state)
+| Dialect | Compliance detail |
+|---------|-------------------|
+| Oracle | [pex-sql-dialect-oracle/doc/COMPLIANCE.md](../pex-sql-dialect-oracle/doc/COMPLIANCE.md) |
+| MSSQL | [pex-sql-dialect-mssql/doc/COMPLIANCE.md](../pex-sql-dialect-mssql/doc/COMPLIANCE.md) |
+| MySQL | [pex-sql-dialect-mysql/doc/COMPLIANCE.md](../pex-sql-dialect-mysql/doc/COMPLIANCE.md) |
+| PostgreSQL | [pex-sql-dialect-postgresql/doc/COMPLIANCE.md](../pex-sql-dialect-postgresql/doc/COMPLIANCE.md) |
+| Special engines | [pex-sql-engines/doc/COMPLIANCE.md](../pex-sql-engines/doc/COMPLIANCE.md) |
+| Cross-dialect matrix | [pex-sql-dialects-integration-tests/doc/COMPLIANCE.md](../pex-sql-dialects-integration-tests/doc/COMPLIANCE.md) |
 
-- Oracle function application re-executes `SELECT *` after the main query
-  (O(N) extra evaluation) — documented in [doc/ARCHITECTURE.md](ARCHITECTURE.md);
-  new Oracle functions must not deepen this pattern without a REQUIREMENTS
-  entry.
+## Implementation limitations
+
 - Coverage is feature-simulated (in-memory), not wire-level against the
   vendor DBMSs.
+- Dialect syntax detection is keyword-based (see doc/ARCHITECTURE.md).

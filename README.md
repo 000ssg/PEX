@@ -1,7 +1,7 @@
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
 ![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36?logo=apachemaven)
 ![Gradle 9.6+](https://img.shields.io/badge/Gradle-9.6%2B-02303A?logo=gradle)
-![Tests 3015](https://img.shields.io/badge/tests-3015-brightgreen)
+![Tests 3130](https://img.shields.io/badge/tests-3130-brightgreen)
 ![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -63,9 +63,18 @@ Per-module overviews:
   - [pex-sql/pex-sql-olap/ARCHITECTURE.md](pex-sql/pex-sql-olap/doc/ARCHITECTURE.md)
   - [pex-sql/pex-sql-streaming/ARCHITECTURE.md](pex-sql/pex-sql-streaming/doc/ARCHITECTURE.md)
   - [pex-sql/pex-sql-dialects/ARCHITECTURE.md](pex-sql/pex-sql-dialects/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialect-oracle/ARCHITECTURE.md](pex-sql/pex-sql-dialect-oracle/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialect-mssql/ARCHITECTURE.md](pex-sql/pex-sql-dialect-mssql/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialect-mysql/ARCHITECTURE.md](pex-sql/pex-sql-dialect-mysql/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialect-postgresql/ARCHITECTURE.md](pex-sql/pex-sql-dialect-postgresql/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-engines/ARCHITECTURE.md](pex-sql/pex-sql-engines/doc/ARCHITECTURE.md)
+  - [pex-sql/pex-sql-dialects-integration-tests/ARCHITECTURE.md](pex-sql/pex-sql-dialects-integration-tests/doc/COMPLIANCE.md)
 - [pex-nosql/ARCHITECTURE.md](pex-nosql/doc/ARCHITECTURE.md) (parent)
   - [pex-nosql/pex-nosql-core/ARCHITECTURE.md](pex-nosql/pex-nosql-core/doc/ARCHITECTURE.md)
   - [pex-nosql/pex-nosql-dialects/ARCHITECTURE.md](pex-nosql/pex-nosql-dialects/doc/ARCHITECTURE.md)
+  - [pex-nosql/pex-nosql-dialect-mongodb/ARCHITECTURE.md](pex-nosql/pex-nosql-dialect-mongodb/doc/ARCHITECTURE.md)
+  - [pex-nosql/pex-nosql-dialect-cassandra/ARCHITECTURE.md](pex-nosql/pex-nosql-dialect-cassandra/doc/ARCHITECTURE.md)
+  - [pex-nosql/pex-nosql-dialects-integration-tests/ARCHITECTURE.md](pex-nosql/pex-nosql-dialects-integration-tests/doc/COMPLIANCE.md)
 - [pex-tools/ARCHITECTURE.md](pex-tools/doc/ARCHITECTURE.md)
 - [pex-integration-tests/ARCHITECTURE.md](pex-integration-tests/doc/ARCHITECTURE.md)
 - [pex-demos/ARCHITECTURE.md](pex-demos/doc/ARCHITECTURE.md)
@@ -138,7 +147,11 @@ Per-module overviews:
 - WHERE-clause filtering on stream events
 - Windowed aggregate computation
 
-### Dialect Extensions (pex-sql-dialects)
+### Dialect Extensions (pluggable dialect modules)
+
+Each dialect is its own deployable module registering a `SqlDialect` through
+the ServiceLoader SPI (shared router + registry + ANSI default in
+`pex-sql-dialects`):
 
 - **Oracle**: CONNECT BY, ROWNUM, NVL, DECODE, TO_CHAR, REGEXP_LIKE, and more
 - **MSSQL**: TOP, CROSS APPLY, ISNULL, CONVERT, DATEDIFF, STUFF, FORMAT
@@ -148,7 +161,7 @@ Per-module overviews:
   DATE_TRUNC, EXTRACT, MD5, INITCAP, CONCAT_WS, FORMAT, ...)
 - **Special engines**: columnar (vectorized aggregation), time-series (SAMPLE BY,
   FILL), full-text (MATCH/AGAINST), spatial (ST_Distance, ST_Contains)
-- **[doc/COMPLIANCE.md](doc/COMPLIANCE.md)** — SQL feature support matrix and dialect syntax differences across all 5 dialect variants, backed by `SqlFeatureComplianceTest` (117 tests)
+- **[doc/COMPLIANCE.md](doc/COMPLIANCE.md)** — index to per-dialect compliance (standard → grammar → implementation → limitations); the cross-dialect feature matrix lives in [pex-sql-dialects-integration-tests/doc/COMPLIANCE.md](pex-sql/pex-sql-dialects-integration-tests/doc/COMPLIANCE.md), backed by `SqlFeatureComplianceTest`
 
 ### Grammar Files (EBNF)
 
@@ -201,7 +214,8 @@ flowchart BT
     SQLCORE[pex-sql-core<br/>SQL Parser · DBMS]
     OLAP[pex-sql-olap<br/>Window Functions · CTEs]
     STREAM[pex-sql-streaming<br/>Streaming SQL]
-    DIALECT[pex-sql-dialects<br/>Oracle · MSSQL · MySQL · PostgreSQL]
+    DIALECT[pex-sql-dialects<br/>SPI · registry · ANSI default]
+    DIALECTV[pex-sql-dialect-modules<br/>Oracle · MSSQL · MySQL · PostgreSQL<br/>+ pex-sql-engines]
     TOOLS[pex-tools<br/>Visualizer · Converter · DocGen]
     ALL[pex-integration-tests<br/>Integration Tests]
 
@@ -212,6 +226,7 @@ flowchart BT
     OLAP --> SQLCORE
     STREAM --> SQLCORE
     DIALECT --> SQLCORE
+    DIALECTV --> DIALECT
     TOOLS --> BASE
     ALL --> BASE
     ALL --> ARITH
@@ -275,10 +290,19 @@ flowchart LR
 | -- **pex-sql-core** | `ssg:pex-sql-core` | SQL parser, in-memory DBMS simulator, dialect extensions |
 | -- **pex-sql-olap** | `ssg:pex-sql-olap` | Window functions (14), CTEs, CUBE/ROLLUP, MERGE, PIVOT/UNPIVOT |
 | -- **pex-sql-streaming** | `ssg:pex-sql-streaming` | Streaming SQL engine with tumbling/hopping/sliding/session windows |
-| -- **pex-sql-dialects** | `ssg:pex-sql-dialects` | Oracle, MSSQL, MySQL, PostgreSQL dialects + columnar, time-series, full-text, spatial engines |
+| -- **pex-sql-dialects** | `ssg:pex-sql-dialects` | Pluggable dialect layer: `SqlDialect` SPI, registry, `DialectDatabase` router, default ANSI dialect |
+| -- **pex-sql-dialect-oracle** | `ssg:pex-sql-dialect-oracle` | Oracle dialect (CONNECT BY, ROWNUM, DUAL, NVL, DECODE, sequences, GTT) |
+| -- **pex-sql-dialect-mssql** | `ssg:pex-sql-dialect-mssql` | MSSQL/T-SQL dialect (TOP, `#temp`, ISNULL, DECLARE/@variables, PRINT) |
+| -- **pex-sql-dialect-mysql** | `ssg:pex-sql-dialect-mysql` | MySQL dialect (ON DUPLICATE KEY UPDATE, REPLACE INTO, SHOW, DESCRIBE) |
+| -- **pex-sql-dialect-postgresql** | `ssg:pex-sql-dialect-postgresql` | PostgreSQL dialect (ON CONFLICT, RETURNING, `::` cast, ILIKE, ARRAY) |
+| -- **pex-sql-engines** | `ssg:pex-sql-engines` | Special engines: columnar, time-series, full-text, spatial (engine-like dialects) |
+| -- **pex-sql-dialects-integration-tests** | `ssg:pex-sql-dialects-integration-tests` | Cross-dialect compliance suite (test-only, non-published) |
 | **pex-nosql** | `ssg:pex-nosql` | Parent module for NoSQL sub-modules |
 | -- **pex-nosql-core** | `ssg:pex-nosql-core` | In-memory NoSQL engine: Document store, `QueryEvaluator` (15 operators), `UpdateEvaluator` (7 operators), `AggregationEngine` (10 pipeline stages) |
-| -- **pex-nosql-dialects** | `ssg:pex-nosql-dialects` | MongoDB fluent API (`MongoQuery`/`MongoUpdate`/`MongoPipeline`) + CQL/Cassandra string dialect |
+| -- **pex-nosql-dialects** | `ssg:pex-nosql-dialects` | Pluggable dialect layer: `NoSqlDialectProvider` SPI, registry, `NoSqlDialectDatabase` router, default CORE document dialect |
+| -- **pex-nosql-dialect-mongodb** | `ssg:pex-nosql-dialect-mongodb` | MongoDB fluent API (`MongoQuery`/`MongoUpdate`/`MongoPipeline`) |
+| -- **pex-nosql-dialect-cassandra** | `ssg:pex-nosql-dialect-cassandra` | CQL/Cassandra string dialect (CqlParser, CassandraSession) |
+| -- **pex-nosql-dialects-integration-tests** | `ssg:pex-nosql-dialects-integration-tests` | Cross-dialect NoSQL compliance suite (test-only, non-published) |
 | **pex-tools** | `ssg:pex-tools` | Railroad diagram visualizer (BNF + native ANTLR4), BNF↔ANTLR converter, grammar documentation generator |
 | **pex-integration-tests** | `ssg:pex-integration-tests` | Cross-module integration tests |
 
@@ -550,7 +574,9 @@ var result = sim.executeQuery(
 <a id="dialect-extensions"></a>
 ### Dialect Extensions
 
-Use `pex-sql-dialects` for vendor-specific SQL features:
+Use the pluggable dialect modules for vendor-specific SQL features
+(add the matching `pex-sql-dialect-*` module for the dialect you need —
+the `pex-sql-dialects` router is enough for the ANSI default):
 
 ```java
 import ssg.pex.sql.dialects.DialectDatabase;
@@ -613,7 +639,7 @@ var stats = col.aggregate(List.of(
 )).toList();
 ```
 
-Use `pex-nosql-dialects` for MongoDB fluent API:
+Use `pex-nosql-dialect-mongodb` for the MongoDB fluent API:
 
 ```java
 import ssg.pex.nosql.dialects.mongodb.MongoDbDatabase;
@@ -630,7 +656,7 @@ var seniors = users.find(MongoQuery.and(MongoQuery.eq("dept", "Eng"),
 users.updateMany(MongoQuery.eq("dept", "Eng"), MongoUpdate.inc("score", 5));
 ```
 
-Use `pex-nosql-dialects` for CQL/Cassandra:
+Use `pex-nosql-dialect-cassandra` for CQL/Cassandra:
 
 ```java
 import ssg.pex.nosql.dialects.cassandra.CassandraDatabase;
@@ -856,12 +882,21 @@ tests sequentially (parallel execution disabled for reliability).
 | pex-sql-core | 509 | SQL parser (all statement types), in-memory DBMS (CRUD, joins, aggregations, transactions, triggers, procedures), nested subqueries, aliases, complex WHERE, stored procedures, views; hash-join, LRU parse cache, executeBatch(Stream), partial push-down |
 | pex-sql-olap | 187 | Window functions (14), CTEs (recursive/non-recursive), CUBE/ROLLUP/GROUPING SETS, MERGE, PIVOT/UNPIVOT, real-world analytics |
 | pex-sql-streaming | 175 | Stream lifecycle, tumbling/hopping/sliding/session windows, watermarks, emit strategies, stream joins, aggregation, IoT/clickstream/financial scenarios |
-| pex-sql-dialects | 273 | Oracle/MSSQL/MySQL/PostgreSQL parsers and functions, columnar, time-series, full-text, spatial engines, real-world dialect tests |
+| pex-sql-dialects | 8 | Pluggable SqlDialect SPI, registry discovery, DialectDatabase router, ANSI default dialect |
+| pex-sql-dialect-oracle | 40 | Oracle parser/functions: CONNECT BY, ROWNUM, DUAL, sequences, GTT, NVL/DECODE/REGEXP set |
+| pex-sql-dialect-mssql | 32 | MSSQL/T-SQL parser/functions: TOP, `#temp`, ISNULL, DECLARE/@variables, PRINT |
+| pex-sql-dialect-mysql | 35 | MySQL parser/functions: ON DUPLICATE KEY UPDATE, REPLACE INTO, SHOW, DESCRIBE |
+| pex-sql-dialect-postgresql | 63 | PostgreSQL parser/functions: ON CONFLICT, RETURNING, `::` cast, ILIKE, ARRAY, DO blocks |
+| pex-sql-engines | 41 | Columnar, time-series, full-text, spatial engines (pluggable engine dialects) |
+| pex-sql-dialects-integration-tests | 162 | Cross-dialect compliance matrix (SqlFeatureComplianceTest), real-world dialect tests |
 | pex-tools | 221 | Railroad diagram renderer (BNF + native ANTLR4), SVG/PNG exporters, BNF↔ANTLR converter, native ANTLR parser, grammar doc generator, Swing visualizer app |
 | pex-nosql-core | 198 | In-memory NoSQL engine, query evaluator (15 operators), update evaluator (7 operators), aggregation pipeline (10 stages), NoSQL plugin SPI |
-| pex-nosql-dialects | 185 | MongoDB fluent API (MongoQuery/MongoUpdate/MongoPipeline), CQL/Cassandra dialect, dialect-specific operations |
+| pex-nosql-dialects | 8 | Pluggable NoSqlDialectProvider SPI, registry discovery, NoSqlDialectDatabase router, CORE default dialect |
+| pex-nosql-dialect-mongodb | 43 | MongoDB fluent API (MongoQuery/MongoUpdate/MongoPipeline), benchmarks |
+| pex-nosql-dialect-cassandra | 32 | CQL/Cassandra dialect (CqlParser, session, prepared statements) |
+| pex-nosql-dialects-integration-tests | 109 | Cross-dialect NoSQL compliance matrix (NoSqlFeatureComplianceTest) |
 | pex-integration-tests | 118 | Cross-module plugin loading, end-to-end pipelines, JIT round-trip, SQL sub-module integration, cross-dialect tests |
-| **Total** | **3,015** | |
+| **Total** | **3,130** | |
 
 Testing stack: **JUnit 5.11**, **Mockito 5.14**, **AssertJ 3.27**.
 
@@ -958,12 +993,26 @@ pex/
     pex-sql-dialects/
       README.md
       src/main/java/ssg/pex/sql/dialects/
-        DialectDatabase, DialectFunctionRegistry, DialectsPlugin
-        oracle/          OracleParser, OracleExecutor, OracleFunctions, OracleNodes
-        mssql/           MssqlParser, MssqlExecutor, MssqlFunctions, MssqlNodes
-        mysql/           MysqlParser, MysqlExecutor, MysqlFunctions, MysqlNodes
-        postgresql/      PostgresqlParser, PostgresqlExecutor, PostgresqlFunctions, PostgresqlNodes
-        engines/         ColumnarEngine, TimeSeriesEngine, FullTextEngine, SpatialEngine
+        SqlDialect (SPI), SqlDialectRegistry, DialectDatabase,
+        DialectFunctionRegistry, AnsiSqlDialect, DialectsPlugin
+    pex-sql-dialect-oracle/
+      src/main/java/ssg/pex/sql/dialects/oracle/
+        OracleDialect (SPI), OracleParser, OracleExecutor, OracleFunctions, OracleNodes
+    pex-sql-dialect-mssql/
+      src/main/java/ssg/pex/sql/dialects/mssql/
+        MssqlDialect (SPI), MssqlParser, MssqlExecutor, MssqlFunctions, MssqlNodes
+    pex-sql-dialect-mysql/
+      src/main/java/ssg/pex/sql/dialects/mysql/
+        MysqlDialect (SPI), MysqlParser, MysqlExecutor, MysqlFunctions, MysqlNodes
+    pex-sql-dialect-postgresql/
+      src/main/java/ssg/pex/sql/dialects/postgresql/
+        PostgresqlDialect (SPI), PostgresqlParser, PostgresqlExecutor, PostgresqlFunctions, PostgresqlNodes
+    pex-sql-engines/
+      src/main/java/ssg/pex/sql/dialects/engines/
+        ColumnarDialect, TimeSeriesDialect, FullTextDialect, SpatialDialect (SPI),
+        ColumnarEngine, TimeSeriesEngine, FullTextEngine, SpatialEngine
+    pex-sql-dialects-integration-tests/
+      src/test/java/     Cross-dialect compliance + real-world dialect tests
   pex-tools/
     build.gradle.kts
     src/main/java/ssg/pex/tools/
@@ -999,9 +1048,9 @@ PEX includes auto-generated HTML grammar documentation with **railroad diagrams*
 | pex-sql-core | ddl, dml, sql-expressions, transactions | 129 | [View](doc/grammar/sql-ddl.html) |
 | pex-sql-olap | window-functions, cte, grouping-sets, merge, pivot | 83 | [View](doc/grammar/olap-window-functions.html) |
 | pex-sql-streaming | streaming | 35 | [View](doc/grammar/streaming.html) |
-| pex-sql-dialects | oracle, mssql, mysql, postgresql | 97 | [View](doc/grammar/dialect-oracle.html) |
-| pex-nosql-core | nosql-query, nosql-operations | 28 | [View](doc/grammar/nosql-query.html) |
-| pex-nosql-dialects | mongodb, cassandra | 45 | [View](doc/grammar/nosql-mongodb.html) |
+| pex-sql-dialect-* | oracle, mssql, mysql, postgresql | 97 | [View](doc/grammar/dialect-oracle.html) |
+| pex-nosql-core | nosql-query, nosql-operations | 28 | — (pages not generated; EBNF in `src/main/resources/grammar/`) |
+| pex-nosql-dialect-* | mongodb, cassandra | 45 | — (pages not generated; EBNF in `src/main/resources/grammar/`) |
 | **Total** | **26 files** | **535** | [**Index**](doc/grammar/index.html) |
 
 Each HTML page contains:

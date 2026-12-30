@@ -16,6 +16,8 @@
         <module>pex-tools</module>
         <module>pex-all</module>
         <module>pex-nosql</module>
+        <!-- Demo module (excluded from coverage and publish lifecycle) -->
+        <module>pex-demos</module>
     </modules>
 
     <properties>
@@ -68,6 +70,11 @@
             <dependency>
                 <groupId>ssg</groupId>
                 <artifactId>pex-tools</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-all</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

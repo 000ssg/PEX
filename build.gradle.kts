@@ -6,15 +6,16 @@ plugins {
     `java-library`
 }
 
-group = "ssg"
-version = "0.2.0-SNAPSHOT"
-
 // Centralize version constants from gradle.properties (using non-deprecated API for Gradle 9.x)
+val pexVersion = property("pexVersion") as String
 val junitVersion = property("junitVersion") as String
 val junitPlatformVersion = property("junitPlatformVersion") as String
 val mockitoVersion = property("mockitoVersion") as String
 val assertjVersion = property("assertjVersion") as String
 val slf4jVersion = property("slf4jVersion") as String
+
+group = "ssg"
+version = pexVersion
 
 subprojects {
     apply(plugin = "java-library")

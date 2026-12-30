@@ -1082,3 +1082,18 @@ structure unified to the lego-flow master discipline:
   pex-tools, pex-all, pex-demos — each: AGENTS.md/CLAUDE.md added,
   doc/REQUIREMENTS.md seeded, ARCHITECTURE renamed/created.
 - `doc/plans/unify_0_2_0-PLAN.md` + `unify_0_2_0-WIP.md` — effort plan and decisions log.
+
+## Commit: unify_0_2_0 — Phase 2: build & deps (2026-12-30)
+
+### Change
+- `pexVersion` property (gradle.properties) as the version single home; root
+  Gradle build uses it.
+- `pex-demos` joined the Maven reactor (new pex-demos/pom.xml); `pex-all`
+  got its `dependencyManagement` entry. Dual-reactor consistency restored
+  (14 modules in both).
+- Both builds verified green (assemble/compile).
+
+### Decision (WIP.md D-5)
+- Cross-project dep alignment set: junit 5.11.4 (all 4 projects), assertj
+  3.27.3, mockito 5.14.2, slf4j 2.0.16. PEX already matches; MDB needs the
+  assertj 3.26.3 → 3.27.3 bump (applied on its branch).

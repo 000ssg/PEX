@@ -84,9 +84,23 @@ requirements documents (append-only, commit-based).
 > **Full test patterns**: See [doc/AGENTS_test_patterns.md](doc/AGENTS_test_patterns.md)
 
 ### CI Behavior
+- **Build once, test per platform**: the `build` job (ubuntu) is the ONLY
+  Maven Central client for the run — ONE dependency download + ONE full
+  compile per pipeline run, priming the shared OS-agnostic warm cache
+  (`modules-2`, `build-cache-1`, wrapper). It also resolves the two
+  configurations `classes`/`testClasses` do not touch: the JaCoCo agent
+  jar (`primeJacocoAgent` — registered only with `-PenableCoverage=true`)
+  and every module's test runtime classpath (`resolveTestRuntime`). The
+  per-platform test jobs are TEST ONLY — compile outputs restore
+  FROM-CACHE from the build job, and Test tasks never enter the build
+  cache (`outputs.cacheIf { false }` in `build.gradle.kts`), so every job
+  runs the suite live (no `clean`/`--rerun-tasks`)
 - `run-macos` label on PR enables the macOS test run (disabled by default; ubuntu is the always-on platform)
 - `run-windows` label on PR enables the Windows test run (disabled by default)
 - Coverage gate is **disabled by default on PRs** — runs automatically on push to `master`/`productize`, or on PR with `run-coverage` label
+- Checkout line endings are pinned LF by `.gitattributes` — a CRLF checkout
+  changes the warm-cache key (hashFiles) AND every build-cache input hash,
+  defeating the whole warm cache on Windows
 - Node.js 24 forced via `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true`
 
 ---
@@ -184,6 +198,9 @@ Every leaf module MUST have all files. New modules without these are **non-compl
 **Before any PR, run BOTH build systems:**
 
 1. **Maven:** `mvn clean test`
-2. **Gradle:** `./gradlew clean test --rerun-tasks`
+2. **Gradle:** `./gradlew clean test`
+
+(`clean` gives the fresh state; Test tasks never restore from the build
+cache, so the suite runs live without `--rerun-tasks`.)
 
 **NEVER report "verified" without explicitly running BOTH Maven and Gradle clean test commands.**

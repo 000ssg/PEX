@@ -4,6 +4,12 @@ OLAP (Online Analytical Processing) extension module for PEX SQL. Adds window
 functions, Common Table Expressions (CTEs), CUBE/ROLLUP/GROUPING SETS, MERGE
 statements, and PIVOT/UNPIVOT operations on top of the core in-memory DBMS.
 
+
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 187](https://img.shields.io/badge/tests-187-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
 ## Dependencies
 
 - `pex-sql-core`

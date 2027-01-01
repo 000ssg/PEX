@@ -7,7 +7,7 @@ This document describes the step-by-step process for releasing a new version of 
 ## Pre-Release Checklist
 
 ### 1. Verify Code State
-- [ ] All tests pass: `./gradlew clean test --rerun-tasks`
+- [ ] All tests pass: `./gradlew clean test`
 - [ ] Maven build succeeds: `mvn clean install`
 - [ ] Root `pom.xml` version reflects the target release version (e.g., `0.1.0`)
 - [ ] `build.gradle.kts` version matches the target release version

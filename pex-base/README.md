@@ -4,7 +4,12 @@ Core foundation module for PEX. Provides BNF grammar parsing, an AST node
 hierarchy, a recursive-descent engine, scoped variable management, an execution
 engine with pluggable handlers, the `Result<T>` error monad, and the plugin SPI.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 643](https://img.shields.io/badge/tests-643-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 

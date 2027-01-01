@@ -321,20 +321,34 @@ class InMemoryCollectionTest {
     // ── TTL ────────────────────────────────────────────────────
 
     @Test
-    void ttlExpiresDocument() throws InterruptedException {
+    void ttlExpiresDocument() {
         Document doc = Document.of("_id", "ttl-doc", "name", "Alice");
-        col.insertOne(doc);
-        col.setTtl("ttl-doc", 100); // 100ms TTL
-        assertThat(col.count()).isEqualTo(1);
-        Thread.sleep(150);
-        assertThat(col.count()).isZero();
+        long now = System.currentTimeMillis();
+        InMemoryCollection.setTtlClockForTesting(() -> now);
+        try {
+            col.insertOne(doc);
+            col.setTtl("ttl-doc", 100); // 100ms TTL
+            assertThat(col.count()).isEqualTo(1);
+            InMemoryCollection.setTtlClockForTesting(() -> now + 101); // just past the deadline
+            assertThat(col.count()).isZero();
+        } finally {
+            InMemoryCollection.resetTtlClockForTesting();
+        }
     }
 
     @Test
     void ttlNotExpired() {
         Document doc = Document.of("_id", "ttl-doc", "name", "Alice");
-        col.insertOne(doc);
-        col.setTtl("ttl-doc", 60_000); // 60 seconds
-        assertThat(col.count()).isEqualTo(1);
+        long now = System.currentTimeMillis();
+        InMemoryCollection.setTtlClockForTesting(() -> now);
+        try {
+            col.insertOne(doc);
+            col.setTtl("ttl-doc", 60_000); // 60 seconds
+            assertThat(col.count()).isEqualTo(1);
+            InMemoryCollection.setTtlClockForTesting(() -> now + 59_999); // 1ms before the deadline
+            assertThat(col.count()).isEqualTo(1);
+        } finally {
+            InMemoryCollection.resetTtlClockForTesting();
+        }
     }
 }

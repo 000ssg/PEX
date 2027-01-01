@@ -4,7 +4,12 @@ AST-to-source-code conversion module for PEX. Translates `AstNode` trees into
 seven programming languages and provides a JIT compilation pipeline that
 compiles generated Java source in-memory and executes it immediately.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
+![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Tests 218](https://img.shields.io/badge/tests-218-brightgreen)
+![License MIT](https://img.shields.io/badge/license-MIT-green)
+
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 

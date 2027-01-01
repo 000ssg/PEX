@@ -16,6 +16,12 @@
         <module>pex-sql-olap</module>
         <module>pex-sql-streaming</module>
         <module>pex-sql-dialects</module>
+        <module>pex-sql-dialect-oracle</module>
+        <module>pex-sql-dialect-mssql</module>
+        <module>pex-sql-dialect-mysql</module>
+        <module>pex-sql-dialect-postgresql</module>
+        <module>pex-sql-engines</module>
+        <module>pex-sql-dialects-integration-tests</module>
     </modules>
 
     <dependencyManagement>
@@ -40,6 +46,37 @@
                 <artifactId>pex-sql-dialects</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-oracle</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-mssql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-mysql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialect-postgresql</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-engines</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ssg</groupId>
+                <artifactId>pex-sql-dialects-integration-tests</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 </project>

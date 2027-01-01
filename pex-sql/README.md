@@ -4,7 +4,7 @@ Parent module for the PEX SQL module family. Provides SQL parsing, an in-memory
 DBMS, OLAP analytics, streaming SQL, and multi-dialect support through four
 specialized sub-modules.
 
-For detailed design documentation see [CODE_OVERVIEW.md](doc/CODE_OVERVIEW.md).
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 ## Dependencies
 

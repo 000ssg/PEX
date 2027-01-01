@@ -286,20 +286,34 @@ public final class InMemoryCollection implements NoSqlCollection {
     // ── TTL support ───────────────────────────────────────────────────────────
 
     /**
+     * Clock seam for TTL expiry. Tests pin both arms of the expiry branch
+     * deterministically (just-before / just-past the deadline) instead of
+     * sleeping against the wall clock — a sleep is only a LOWER bound on
+     * elapsed time and couples the test to clock monotonicity.
+     */
+    static volatile java.util.function.LongSupplier clock = System::currentTimeMillis;
+
+    /** Test helper: replace the TTL clock. Pair with {@link #resetTtlClockForTesting()}. */
+    static void setTtlClockForTesting(java.util.function.LongSupplier c) { clock = c; }
+
+    /** Test helper: restore the real wall clock. */
+    static void resetTtlClockForTesting() { clock = System::currentTimeMillis; }
+
+    /**
      * Stores TTL metadata for a document (keyed by _id).
      *
      * @param id        the document's _id
      * @param ttlMillis how long the document lives in milliseconds from now
      */
     public synchronized void setTtl(Object id, long ttlMillis) {
-        ttlMap.put(id, System.currentTimeMillis() + ttlMillis);
+        ttlMap.put(id, clock.getAsLong() + ttlMillis);
     }
 
     private boolean isExpired(Document doc) {
         Object id = doc.id();
         if (id == null) return false;
         Long expiry = ttlMap.get(id);
-        return expiry != null && System.currentTimeMillis() > expiry;
+        return expiry != null && clock.getAsLong() > expiry;
     }
 
     /** Returns only non-expired documents. */

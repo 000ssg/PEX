@@ -4,6 +4,8 @@ Parent module for the PEX NoSQL simulation module family. Provides an in-memory
 document store engine and two dialect implementations: MongoDB-style fluent API
 and CQL/Cassandra string-based queries.
 
+For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
+
 ## Sub-Module Overview
 
 | Sub-Module | Artifact | Description |

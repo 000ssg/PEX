@@ -1394,3 +1394,36 @@ structure unified to the lego-flow master discipline:
 - pex-tools/doc/REQUIREMENTS.md — the exclude, the Xvfb fix, the
   measurement parity
 - doc/plans/coverage/WIP_COVERAGE.md — the CI measurement parity section
+
+## Commit: CI — cross-OS warm-cache restore for the Windows job (2027-01-01)
+
+### Problem
+Run 143392711372's windows test job re-executed all 98 tasks
+(re-download + full recompile) while the ubuntu job ran 60+38 from
+cache for the same `gradlew test` — the windows job logged `Cache not
+found` for the exact warm-cache key the build job had saved 14 s
+earlier (macos/ubuntu restored it without issue — POSIX runners share
+the archive tool).
+
+### Root cause
+Same mechanism documented in the MDB fix (run 143474622633):
+`actions/cache` matches entries by a `version` hashing the per-runner-OS
+archive tool; the default `enableCrossOsArchive: false` treats a version
+mismatch as a unique cache, so a windows-latest runner never restores
+the cache the ubuntu `build` job primes. No tests were skipped — Test
+tasks are never build-cached, the suite simply ran cold.
+
+### Fix
+- `enableCrossOsArchive: true` on all five warm-cache steps (build +
+  the four consuming jobs) — hosted runners carry the tools cross-OS
+  archives need (Windows ships tar; zstd is preinstalled).
+- Key prefix `pex-gradle-warm-v1-` → `v2-`: this run's windows job
+  SAVED a windows-native entry for the same key (18:04:38) alongside
+  the build job's POSIX one, and a failed restore hard-fails the
+  action with no no-cache fallback — the pool starts fresh under
+  cross-OS semantics (one-time cost: the next run's cold build).
+- ci.yml comments: the "slow Windows build" phrasing is dropped.
+
+### REFERENCES
+- MDB doc/REQUIREMENTS.md (2027-01-01) — the full forensics (the
+  mechanism, the single-run timeline, the v2 rationale)

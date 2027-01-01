@@ -95,6 +95,23 @@ up-front numeric check), the EQ/NEQ switch arms in `compareNumeric`
 dispatcher/provider instanceof guards (called only after the same check
 upstream).
 
+## CI measurement parity (pex-tools, 2027-01-01)
+
+pex-tools' baseline (85.54 %, floor 80 default) was measured on a
+display-equipped runner, but the ubuntu CI jobs ran HEADLESS: the module
+build file excludes `**/visualizer/**` tests when `CI=true` &&
+`GraphicsEnvironment.isHeadless()` — the 41 visualizer tests construct
+real JFrames and fail with `HeadlessException` without a display. The
+silently truncated suite covers only ~31 % of the module (the visualizer
+package is 61 % of its lines), so the CI gate failed (run 143392711372:
+`:pex-tools 31.2 % < floor 80 %`, aggregate `70.6 % < 75 %`) while the
+same suite passes at 85.54 % with a display. Fix: the ubuntu `test` +
+`coverage-gate` jobs start Xvfb (display :99, exported via GITHUB_ENV)
+so CI measures the full suite — the baseline and the floor now describe
+the same test set; the exclude remains the fallback for display-less
+environments. Nothing re-measured: with a display the suite is
+221 / 0 / 0 at 85.54 % LINE (identical to the baseline).
+
 ## Floor history
 
 | date | module | old → new | reason |

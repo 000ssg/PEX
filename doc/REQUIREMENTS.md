@@ -1365,3 +1365,32 @@ structure unified to the lego-flow master discipline:
   the unreachable-arm documentation
 - doc/plans/coverage/WIP_COVERAGE.md — re-measurement section + floor
   history row
+
+## Commit: CI — Xvfb for pex-tools visualizer tests in the ubuntu jobs (2027-01-01)
+
+### Changes
+- Run 143392711372 (PR #2, head edfb389): the coverage gate failed with
+  `:pex-tools (31.2 % < floor 80 %)` + `aggregate 70.6 % < 75 %`.
+  Root cause: pex-tools' 41 visualizer tests construct real JFrames
+  (`HeadlessException` without a display), so the module's build file
+  excludes `**/visualizer/**` when `CI=true` && headless — and the
+  ubuntu CI jobs are headless. The truncated suite covers ~31 % of the
+  module (the visualizer package is 61 % of its lines); the 80 % floor
+  was calibrated on the full suite (85.54 %, baseline).
+- Fix: the `test` (ubuntu) and `coverage-gate` jobs start Xvfb
+  (display :99, exported via `GITHUB_ENV`) before the test step, so the
+  full suite runs in CI and the floor describes the CI-measured set.
+  The exclude remains the fallback for display-less environments (the
+  coupling is documented in pex-tools/build.gradle.kts). Floors
+  unchanged.
+- Verification: ci.yml parses as valid YAML; with a display the module
+  suite is 221 / 0 / 0 at 85.54 % LINE (identical to the baseline — the
+  same number the CI jobs will now measure); the headless exclusion
+  path re-verified (visualizer excluded, the remainder green); no code
+  touched (state of 902e7db: `mvn clean test` = 3169 / 0 / 0,
+  `./gradlew clean test` = 3169 / 0 / 0).
+
+### REFERENCES
+- pex-tools/doc/REQUIREMENTS.md — the exclude, the Xvfb fix, the
+  measurement parity
+- doc/plans/coverage/WIP_COVERAGE.md — the CI measurement parity section

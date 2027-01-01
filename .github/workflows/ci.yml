@@ -191,6 +191,26 @@ jobs:
           restore-keys: |
             pex-gradle-warm-v1-
 
+      - name: Start virtual display (Xvfb)
+        # The pex-tools visualizer tests drive real Swing JFrames and need
+        # a display; on a headless runner the build EXCLUDES them
+        # (pex-tools/build.gradle.kts), so the ubuntu suite silently runs
+        # without them. Xvfb provides a real X11 display so the full suite
+        # runs (see doc/REQUIREMENTS.md, 2027-01-01).
+        run: |
+          set -e
+          if ! command -v Xvfb >/dev/null 2>&1; then
+            sudo apt-get update -y
+            sudo apt-get install -y xvfb
+          fi
+          # A stale Xvfb on a recycled VM would hold the display number
+          pkill -f "Xvfb :99" 2>/dev/null || true
+          sleep 1
+          Xvfb :99 -screen 0 1024x768x24 -nolisten tcp &
+          for i in $(seq 1 10); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 1; done
+          [ -e /tmp/.X11-unix/X99 ] || { echo "ERROR: Xvfb did not start"; exit 1; }
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
       - name: Run unit tests
         # No `clean`, no `--rerun-tasks`: Test tasks are never restored
         # from the build cache (outputs.cacheIf { false } in
@@ -330,6 +350,27 @@ jobs:
           key: pex-gradle-warm-v1-${{ hashFiles('**/*.gradle.kts', '*.gradle.kts', '**/gradle.properties', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
             pex-gradle-warm-v1-
+
+      - name: Start virtual display (Xvfb)
+        # The pex-tools visualizer tests drive real Swing JFrames and need
+        # a display; on a headless runner the build EXCLUDES them
+        # (pex-tools/build.gradle.kts), so this instrumented run silently
+        # measures 31 % of the module instead of ~85 % and the gate fails.
+        # Xvfb provides a real X11 display so the full suite runs (see
+        # doc/REQUIREMENTS.md, 2027-01-01).
+        run: |
+          set -e
+          if ! command -v Xvfb >/dev/null 2>&1; then
+            sudo apt-get update -y
+            sudo apt-get install -y xvfb
+          fi
+          # A stale Xvfb on a recycled VM would hold the display number
+          pkill -f "Xvfb :99" 2>/dev/null || true
+          sleep 1
+          Xvfb :99 -screen 0 1024x768x24 -nolisten tcp &
+          for i in $(seq 1 10); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 1; done
+          [ -e /tmp/.X11-unix/X99 ] || { echo "ERROR: Xvfb did not start"; exit 1; }
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
 
       - name: Run tests with JaCoCo and enforce the coverage gate
         run: ./gradlew test -PenableCoverage=true jacocoTestReport jacocoCoverageGate --no-daemon

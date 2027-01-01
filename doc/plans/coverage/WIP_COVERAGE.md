@@ -66,6 +66,35 @@ command (JDK 25, JaCoCo 0.8.14):
 | pex-demos | — | — | out of scope (demo apps) |
 | **aggregate (17 in-scope modules)** | **79.96** | **75** | gate PASS (measured 80.0 % at the gate — rounding); ratchet to 80 when module floors climb (D-7) |
 
+## Re-measurement (Phase 4 test work, 2027-01-01)
+
+pex-arithmetics was the flagged "biggest gap — Phase 4 test work target"
+(44.98 %). 39 in-module tests added in four new classes:
+`ArithmeticsPluginTest` (3; plugin metadata, `initialize()` handler/function/
+grammar registration, provider caching), `ArithmeticHandlerProviderTest`
+(17; every dispatch branch through a real `ExecutionEngine` with the
+plugin service-loaded — arithmetic/comparison/logical/bitwise/unary
+operators, both short-circuit arms, operand-kind dispatch incl.
+Integer/Long/Float vs Double, TYPE_ERROR/UNSUPPORTED_OP arms, plus the
+handlers' static compute edge arms), `ArithmeticHandlerDirectTest`
+(11; the `handle(node, ctx)` arms the dispatcher does not route to — the
+int/float handlers are called through their static compute methods — using
+a real `ExecutionContext` wired to the engine, incl. the `int()`/`float()`
+conversion functions to produce Integer/Float operands, the defensive
+HANDLER_ERROR arms through the registered dispatcher, math-function error
+arms via direct `NativeFunction` invocation, `NumericPromotion` error arms,
+the `RadixLiteralNode` default-radix arm), and `ArithmeticTypeCoercionTest`
+(8; full branch matrix of the four coercion methods incl. failure arms).
+Measured 44.98 % → 93.16 %; floor ratcheted 40 → 90 (next lower 5 % step).
+The 11 remaining missed lines are unreachable defensive arms: the
+`promotePair` IAE catch in `coerceForBinaryOp` (both operands are forced
+numeric before promotion), the `ordinal()` default (guarded by `promote()`'s
+up-front numeric check), the EQ/NEQ switch arms in `compareNumeric`
+(EQ/NEQ early-return above the switch), the `coerceToBoolean` failure arms
+(nothing the engine evaluates is a coercing failure), and the
+dispatcher/provider instanceof guards (called only after the same check
+upstream).
+
 ## Floor history
 
 | date | module | old → new | reason |
@@ -76,6 +105,8 @@ command (JDK 25, JaCoCo 0.8.14):
 | 2026-12-31 | pex-sql-dialect-oracle (new) | — → 65 | split baseline 67.89 % (compliance tests moved to the integration-tests module) |
 | 2026-12-31 | pex-sql-dialect-mssql (new) | — → 65 | split baseline 66.08 % (same) |
 | 2026-12-31 | pex-nosql-dialect-mongodb (new) | — → 60 | split baseline 60.87 % (same) |
+| 2027-01-01 | pex-arithmetics | 40 → 90 | Phase 4 test work: 44.98 % → 93.16 % (39 in-module tests; see re-measurement section) |
+| 2027-01-01 | (aggregate) | 75 → 80 | D-7: Phase 4 lifted module coverage — aggregate 82.2 % over 17 in-scope modules |
 
 ## Pin tests
 

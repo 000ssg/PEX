@@ -1346,3 +1346,22 @@ structure unified to the lego-flow master discipline:
   dual-reactor parity).
 - ci.yml parses as valid YAML; jobs: build, test, test-macos,
   test-windows, coverage-gate.
+
+## Commit: Phase 4 test work — pex-arithmetics 44.98 % → 93.16 % (2027-01-01)
+
+### Changes
+- The flagged "biggest gap" module climbed: 39 in-module tests in
+  pex-arithmetics (plugin SPI surface, the `ArithmeticHandlerProvider`
+  dispatch matrix through a real engine, the handlers' direct `handle()`
+  arms, the `ArithmeticTypeCoercion` branch matrix). Floor 40 % → 90 % in
+  root `build.gradle.kts` `coverageFloors`. Test count 3130 → 3169
+  (pex-arithmetics 288 → 327; module README badge).
+- Verification: module run `test -PenableCoverage=true jacocoTestReport`
+  = 93.16 % LINE; full gate + dual-reactor clean test with the ratcheted
+  floor (numbers in the verification below).
+
+### REFERENCES
+- pex-arithmetics/doc/REQUIREMENTS.md — the 39 tests, the floor ratchet,
+  the unreachable-arm documentation
+- doc/plans/coverage/WIP_COVERAGE.md — re-measurement section + floor
+  history row

@@ -165,7 +165,7 @@ tasks.register("resolveTestRuntime") {
 // the dialects-integration-tests modules), so split modules start lower.
 // History: doc/plans/coverage/WIP_COVERAGE.md.
 val coverageFloors: Map<String, Double> = mapOf(
-    "pex-arithmetics" to 0.40,                  // baseline 44.98 %
+    "pex-arithmetics" to 0.90,                  // Phase 4 test work: 93.2 % (plugin/dispatch/coercion suite)
     "pex-converter" to 0.75,                    // baseline 77.22 %
     "pex-sql/pex-sql-olap" to 0.75,             // baseline 77.36 %
     "pex-sql/pex-sql-dialect-mssql" to 0.65,    // split baseline 66.08 %
@@ -173,8 +173,9 @@ val coverageFloors: Map<String, Double> = mapOf(
     "pex-nosql/pex-nosql-dialect-mongodb" to 0.60  // split baseline 60.87 %
 )
 // Aggregate ratcheted at the baseline (79.97 % after moving the Pex.java demo
-// class to pex-demos); raise to 0.80 once Phase 4 lifts module coverage.
-val coverageAggregateFloor = 0.75
+// class to pex-demos); raised to 0.80 (D-7) once Phase 4 lifted module
+// coverage (82.2 % measured with the pex-arithmetics climb).
+val coverageAggregateFloor = 0.80
 val coverageFloorOverride = findProperty("coverageFloorOverride")?.toString()?.toDoubleOrNull()
 
 tasks.register("jacocoCoverageGate") {

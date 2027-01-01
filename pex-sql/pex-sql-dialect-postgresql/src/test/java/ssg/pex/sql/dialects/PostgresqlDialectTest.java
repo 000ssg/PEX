@@ -322,7 +322,9 @@ class PostgresqlDialectTest {
         var registry = new DialectFunctionRegistry();
         PostgresqlFunctions.register(registry);
         Object result = registry.get("NOW").apply(List.of());
-        assertThat(result.toString()).contains("2026");
+        // NOW() returns the current timestamp — assert against the current
+        // year, not a literal (a hardcoded year breaks at rollover)
+        assertThat(result.toString()).contains(String.valueOf(java.time.Year.now().getValue()));
     }
 
     @Test

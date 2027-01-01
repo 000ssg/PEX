@@ -1,7 +1,7 @@
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
 ![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36?logo=apachemaven)
 ![Gradle 9.6+](https://img.shields.io/badge/Gradle-9.6%2B-02303A?logo=gradle)
-![Tests 3130](https://img.shields.io/badge/tests-3130-brightgreen)
+![Tests 3169](https://img.shields.io/badge/tests-3169-brightgreen)
 ![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 

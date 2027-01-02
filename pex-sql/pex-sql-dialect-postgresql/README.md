@@ -3,7 +3,7 @@
 PostgreSQL dialect for PEX: ON CONFLICT (upsert), INSERT … RETURNING, the `::` type cast, ILIKE, DISTINCT ON, GENERATE_SERIES, ARRAY literals, DO $$ blocks, and 25+ PostgreSQL functions. Ships as a pluggable `SqlDialect` implementation.
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
-![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
+![Version 0.3.0-SNAPSHOT](https://img.shields.io/badge/version-0.3.0-SNAPSHOT-orange)
 ![Tests 63](https://img.shields.io/badge/tests-63-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 

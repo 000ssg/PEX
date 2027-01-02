@@ -6,7 +6,7 @@ For detailed design documentation see [ARCHITECTURE.md](doc/ARCHITECTURE.md).
 
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
-![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
+![Version 0.3.0-SNAPSHOT](https://img.shields.io/badge/version-0.3.0-SNAPSHOT-orange)
 ![Tests 221](https://img.shields.io/badge/tests-221-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 

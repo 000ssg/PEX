@@ -3,7 +3,7 @@
 Oracle SQL dialect for PEX: hierarchical queries (CONNECT BY), ROWNUM, DUAL, sequences, global temporary tables, and the Oracle function set (NVL, NVL2, DECODE, TO_CHAR, TO_NUMBER, SYSDATE, MONTHS_BETWEEN, ADD_MONTHS, TRUNC, REGEXP_LIKE, REGEXP_SUBSTR). Ships as a pluggable `SqlDialect` implementation — the Oracle surface is available when this module is on the classpath.
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
-![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
+![Version 0.3.0-SNAPSHOT](https://img.shields.io/badge/version-0.3.0-SNAPSHOT-orange)
 ![Tests 40](https://img.shields.io/badge/tests-40-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 

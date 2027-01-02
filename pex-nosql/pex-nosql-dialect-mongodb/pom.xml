@@ -5,7 +5,7 @@
     <parent>
         <groupId>ssg</groupId>
         <artifactId>pex-nosql</artifactId>
-        <version>0.2.0-SNAPSHOT</version>
+        <version>0.2.0</version>
     </parent>
     <artifactId>pex-nosql-dialect-mongodb</artifactId>
     <name>PEX NoSQL Dialect - MongoDB</name>

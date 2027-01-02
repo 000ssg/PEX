@@ -6,7 +6,7 @@ pipeline — all without any external dependencies beyond `pex-base`.
 
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
-![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
 ![Tests 198](https://img.shields.io/badge/tests-198-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 

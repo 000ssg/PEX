@@ -2,7 +2,7 @@
 ![Maven 3.9+](https://img.shields.io/badge/Maven-3.9%2B-C71A36?logo=apachemaven)
 ![Gradle 9.6+](https://img.shields.io/badge/Gradle-9.6%2B-02303A?logo=gradle)
 ![Tests 3169](https://img.shields.io/badge/tests-3169-brightgreen)
-![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 # PEX -- Parse and Execute
@@ -328,24 +328,24 @@ pex/                        (root aggregator)
 <dependency>
     <groupId>ssg</groupId>
     <artifactId>pex-base</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 </dependency>
 
 <!-- Add domain modules as needed -->
 <dependency>
     <groupId>ssg</groupId>
     <artifactId>pex-arithmetics</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 </dependency>
 <dependency>
     <groupId>ssg</groupId>
     <artifactId>pex-sql-core</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 </dependency>
 <dependency>
     <groupId>ssg</groupId>
     <artifactId>pex-converter</artifactId>
-    <version>0.2.0-SNAPSHOT</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
@@ -353,10 +353,10 @@ pex/                        (root aggregator)
 
 ```kotlin
 dependencies {
-    implementation("ssg:pex-base:0.2.0-SNAPSHOT")
-    implementation("ssg:pex-arithmetics:0.2.0-SNAPSHOT")
-    implementation("ssg:pex-sql-core:0.2.0-SNAPSHOT")
-    implementation("ssg:pex-converter:0.2.0-SNAPSHOT")
+    implementation("ssg:pex-base:0.2.0")
+    implementation("ssg:pex-arithmetics:0.2.0")
+    implementation("ssg:pex-sql-core:0.2.0")
+    implementation("ssg:pex-converter:0.2.0")
 }
 ```
 

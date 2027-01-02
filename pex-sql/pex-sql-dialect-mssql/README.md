@@ -3,7 +3,7 @@
 Microsoft SQL Server (Transact-SQL) dialect for PEX: TOP N, `#temp` tables, ISNULL, DECLARE/@variables, PRINT, CROSS APPLY, CONVERT, DATEDIFF, STUFF, FORMAT, OFFSET/FETCH. Ships as a pluggable `SqlDialect` implementation.
 
 ![Java 25](https://img.shields.io/badge/Java-25-blue?logo=openjdk)
-![Version 0.2.0-SNAPSHOT](https://img.shields.io/badge/version-0.2.0-SNAPSHOT-orange)
+![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-orange)
 ![Tests 32](https://img.shields.io/badge/tests-32-brightgreen)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
